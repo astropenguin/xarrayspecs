@@ -1,6 +1,6 @@
 # standard library
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
@@ -95,6 +95,12 @@ class Weather2(BaseModel, xs.AsDataset):
     factory: xs.Factory[CustomSet] = CustomSet
 
 
+@dataclass
+class Weather3(xs.AsDataset):
+    temp: xs.Data[Lon, np.float64]
+    date: xs.Attr[str] = "2026-03-01"
+
+
 def test_asdataset() -> None:
     np.random.seed(0)
     ds_0 = Weather0.new(
@@ -122,3 +128,21 @@ def test_asdataset() -> None:
     )
     xr.testing.assert_equal(ds_0, ds_1)
     xr.testing.assert_equal(ds_0, ds_2)
+    assert_type(ds_0, CustomSet)
+    assert_type(ds_1, CustomSet)
+    assert_type(ds_2, CustomSet)
+
+
+def test_asdataset_without_factory() -> None:
+    ds = Weather3.new(np.zeros(1))
+    assert_type(ds, xr.Dataset)
+    assert type(ds) is xr.Dataset
+
+
+# calls that type checkers must reject (unused ignore comments are reported)
+if TYPE_CHECKING:
+    Weather1.new()  # type: ignore
+    Weather2.new()  # type: ignore
+    Weather3.new()  # type: ignore
+    Weather3.new(np.zeros(1), date=0)  # type: ignore
+    Weather3.new(np.zeros(1), unknown=0)  # type: ignore

@@ -1,6 +1,6 @@
 # standard library
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
@@ -80,6 +80,12 @@ class Temp2(BaseModel, xs.AsDataArray):
     factory: xs.Factory[CustomArray] = CustomArray
 
 
+@dataclass
+class Temp3(xs.AsDataArray):
+    temp: xs.Data[Lon, np.float64]
+    date: xs.Attr[str] = "2026-03-01"
+
+
 def test_asdataarray() -> None:
     np.random.seed(0)
     da_0 = Temp0.new(
@@ -104,3 +110,21 @@ def test_asdataarray() -> None:
     )
     xr.testing.assert_equal(da_0, da_1)
     xr.testing.assert_equal(da_0, da_2)
+    assert_type(da_0, CustomArray)
+    assert_type(da_1, CustomArray)
+    assert_type(da_2, CustomArray)
+
+
+def test_asdataarray_without_factory() -> None:
+    da = Temp3.new(np.zeros(1))
+    assert_type(da, xr.DataArray)
+    assert type(da) is xr.DataArray
+
+
+# calls that type checkers must reject (unused ignore comments are reported)
+if TYPE_CHECKING:
+    Temp1.new()  # type: ignore
+    Temp2.new()  # type: ignore
+    Temp3.new()  # type: ignore
+    Temp3.new(np.zeros(1), date=0)  # type: ignore
+    Temp3.new(np.zeros(1), unknown=0)  # type: ignore
