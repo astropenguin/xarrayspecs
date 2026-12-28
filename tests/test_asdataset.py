@@ -97,8 +97,43 @@ class Weather2(BaseModel, xs.AsDataset):
 
 @dataclass
 class Weather3(xs.AsDataset):
-    temp: xs.Data[Lon, np.float64]
-    date: xs.Attr[str] = "2026-03-01"
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    humid: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Humidity", units="%"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
+
+
+class Weather4(BaseModel, xs.AsDataset):
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    humid: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Humidity", units="%"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
 
 
 def test_asdataset() -> None:
@@ -137,15 +172,48 @@ def test_asdataset() -> None:
 
 
 def test_asdataset_without_factory() -> None:
-    ds = Weather3.new(np.zeros(1))
-    assert_type(ds, xr.Dataset)
-    assert type(ds) is xr.Dataset
+    np.random.seed(0)
+    ds_3 = Weather3.new(
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.array([0, 1]),
+        np.array([2, 3]),
+        "2026-03-01",
+    )
+    np.random.seed(0)
+    ds_4 = Weather4.new(
+        temp=np.random.uniform(273, 293, size=(2, 2)),
+        humid=np.random.uniform(0, 100, size=(2, 2)),
+        lat=np.array([0, 1]),
+        lon=np.array([2, 3]),
+        date="2026-03-01",
+    )
+    xr.testing.assert_equal(ds_3, ds_4)
+    assert_type(ds_3, xr.Dataset)
+    assert_type(ds_4, xr.Dataset)
+    assert type(ds_3) is xr.Dataset
+    assert type(ds_4) is xr.Dataset
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
 if TYPE_CHECKING:
+    x: Any = None
+
+    # missing arguments
+    Weather0.new()  # type: ignore
     Weather1.new()  # type: ignore
     Weather2.new()  # type: ignore
     Weather3.new()  # type: ignore
-    Weather3.new(np.zeros(1), date=0)  # type: ignore
-    Weather3.new(np.zeros(1), unknown=0)  # type: ignore
+    Weather4.new()  # type: ignore
+
+    # wrong type of argument
+    Weather0.new(x, x, x, x, 0)  # type: ignore
+    Weather1.new(x, x, x, x, 0)  # type: ignore
+    Weather2.new(temp=x, humid=x, lat=x, lon=x, date=0)  # type: ignore
+    Weather3.new(x, x, x, x, 0)  # type: ignore
+    Weather4.new(temp=x, humid=x, lat=x, lon=x, date=0)  # type: ignore
+
+    # unexpected argument (Pydantic ignores it by default)
+    Weather0.new(x, x, x, x, "a", unknown=0)  # type: ignore
+    Weather1.new(x, x, x, x, "a", unknown=0)  # type: ignore
+    Weather3.new(x, x, x, x, "a", unknown=0)  # type: ignore

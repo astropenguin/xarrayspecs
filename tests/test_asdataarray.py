@@ -82,8 +82,35 @@ class Temp2(BaseModel, xs.AsDataArray):
 
 @dataclass
 class Temp3(xs.AsDataArray):
-    temp: xs.Data[Lon, np.float64]
-    date: xs.Attr[str] = "2026-03-01"
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
+
+
+class Temp4(BaseModel, xs.AsDataArray):
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
 
 
 def test_asdataarray() -> None:
@@ -119,15 +146,46 @@ def test_asdataarray() -> None:
 
 
 def test_asdataarray_without_factory() -> None:
-    da = Temp3.new(np.zeros(1))
-    assert_type(da, xr.DataArray)
-    assert type(da) is xr.DataArray
+    np.random.seed(0)
+    da_3 = Temp3.new(
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.array([0, 1]),
+        np.array([2, 3]),
+        "2026-03-01",
+    )
+    np.random.seed(0)
+    da_4 = Temp4.new(
+        temp=np.random.uniform(273, 293, size=(2, 2)),
+        lat=np.array([0, 1]),
+        lon=np.array([2, 3]),
+        date="2026-03-01",
+    )
+    xr.testing.assert_equal(da_3, da_4)
+    assert_type(da_3, xr.DataArray)
+    assert_type(da_4, xr.DataArray)
+    assert type(da_3) is xr.DataArray
+    assert type(da_4) is xr.DataArray
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
 if TYPE_CHECKING:
+    x: Any = None
+
+    # missing arguments
+    Temp0.new()  # type: ignore
     Temp1.new()  # type: ignore
     Temp2.new()  # type: ignore
     Temp3.new()  # type: ignore
-    Temp3.new(np.zeros(1), date=0)  # type: ignore
-    Temp3.new(np.zeros(1), unknown=0)  # type: ignore
+    Temp4.new()  # type: ignore
+
+    # wrong type of argument
+    Temp0.new(x, x, x, 0)  # type: ignore
+    Temp1.new(x, x, x, 0)  # type: ignore
+    Temp2.new(temp=x, lat=x, lon=x, date=0)  # type: ignore
+    Temp3.new(x, x, x, 0)  # type: ignore
+    Temp4.new(temp=x, lat=x, lon=x, date=0)  # type: ignore
+
+    # unexpected argument (Pydantic ignores it by default)
+    Temp0.new(x, x, x, "a", unknown=0)  # type: ignore
+    Temp1.new(x, x, x, "a", unknown=0)  # type: ignore
+    Temp3.new(x, x, x, "a", unknown=0)  # type: ignore
