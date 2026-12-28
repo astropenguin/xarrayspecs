@@ -3,7 +3,7 @@ __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 # standard library
 from collections.abc import Callable, Hashable, Reversible
 from enum import Enum
-from typing import Any, TypeVar
+from typing import Any, TypeVar, get_args, get_origin
 
 # dependencies
 import numpy as np
@@ -12,7 +12,6 @@ import typespecs as ts
 import xarray as xr
 from pandas.api.types import is_scalar
 from typespecs.typing import is_literal
-from typing_extensions import get_args, get_origin
 
 # type hints
 T = TypeVar("T")
