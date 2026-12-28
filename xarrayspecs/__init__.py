@@ -28,7 +28,7 @@ __all__ = [
     "typing",
     "use",
 ]
-__version__ = "0.10.1"
+__version__ = "0.11.0"
 
 # submodules
 from . import convert, core, typing
