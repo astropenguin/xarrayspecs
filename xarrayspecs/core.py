@@ -49,7 +49,6 @@ class HasFactory(Protocol[P, T]):
 
 
 class Other(Protocol[P]):
-
     def __init__(self, *args: P.args, **kwargs: P.kwargs) -> None: ...
 
 
