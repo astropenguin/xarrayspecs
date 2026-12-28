@@ -122,7 +122,9 @@ def last(obj: Reversible[T], default: T, /) -> T:
 
 
 def variable(
-    data: Any, spec: Any, /
+    data: Any,
+    spec: Any,
+    /,
 ) -> tuple[
     tuple[Hashable, ...] | None,  # dims
     Any,  # data
