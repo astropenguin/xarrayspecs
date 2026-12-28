@@ -15,6 +15,12 @@ from typespecs.typing import is_literal
 
 # type hints
 T = TypeVar("T")
+VarDef = tuple[
+    tuple[Hashable, ...] | None,  # dims
+    Any,  # data
+    dict[Hashable, Any] | None,  # attrs
+    dict[Hashable, Any] | None,  # encoding
+]
 
 
 class Use(str, Enum):
@@ -53,7 +59,10 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     coords = find(specs, Use.COORD, Use.COORDS, variable)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, variable)
 
-    ds = Dataset(data_vars, coords)
+    ds = Dataset(
+        {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()},
+        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()},
+    )
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
     return ds
@@ -116,6 +125,12 @@ def find(
     return items
 
 
+def is_unambiguous(var_def: VarDef, /) -> bool:
+    """Check if given variable definition has data only (no dims, attrs, encoding)."""
+    dims, _, attrs, encoding = var_def
+    return dims is None and attrs is None and encoding is None
+
+
 def last(obj: Reversible[T], default: T, /) -> T:
     """Return the last item of given reversible object or the default value."""
     return next(reversed(obj), default)
@@ -125,12 +140,7 @@ def variable(
     data: Any,
     spec: Any,
     /,
-) -> tuple[
-    tuple[Hashable, ...] | None,  # dims
-    Any,  # data
-    dict[Hashable, Any] | None,  # attrs
-    dict[Hashable, Any] | None,  # encoding
-]:
+) -> VarDef:
     """Format given data with given specification row to an Xarray variable."""
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
