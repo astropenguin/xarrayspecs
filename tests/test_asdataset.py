@@ -20,6 +20,8 @@ class CustomSet(xr.Dataset):
 
 @dataclass
 class Weather0(xs.AsDataset):
+    """Dataset specifications using functions, with a factory."""
+
     temp: Annotated[
         NDArray[Any],
         xs.use("data"),
@@ -54,6 +56,8 @@ class Weather0(xs.AsDataset):
 
 @dataclass
 class Weather1(xs.AsDataset):
+    """Dataset specifications using type aliases, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -75,6 +79,8 @@ class Weather1(xs.AsDataset):
 
 
 class Weather2(BaseModel, xs.AsDataset):
+    """Dataset specifications using type aliases and Pydantic, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -97,6 +103,8 @@ class Weather2(BaseModel, xs.AsDataset):
 
 @dataclass
 class Weather3(xs.AsDataset):
+    """Dataset specifications using type aliases, without a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -117,6 +125,8 @@ class Weather3(xs.AsDataset):
 
 
 class Weather4(BaseModel, xs.AsDataset):
+    """Dataset specifications using type aliases and Pydantic, without a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),

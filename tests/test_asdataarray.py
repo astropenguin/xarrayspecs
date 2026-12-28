@@ -20,6 +20,8 @@ class CustomArray(xr.DataArray):
 
 @dataclass
 class Temp0(xs.AsDataArray):
+    """DataArray specifications using functions, with a factory."""
+
     temp: Annotated[
         NDArray[Any],
         xs.use("data"),
@@ -47,6 +49,8 @@ class Temp0(xs.AsDataArray):
 
 @dataclass
 class Temp1(xs.AsDataArray):
+    """DataArray specifications using type aliases, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -64,6 +68,8 @@ class Temp1(xs.AsDataArray):
 
 
 class Temp2(BaseModel, xs.AsDataArray):
+    """DataArray specifications using type aliases and Pydantic, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -82,6 +88,8 @@ class Temp2(BaseModel, xs.AsDataArray):
 
 @dataclass
 class Temp3(xs.AsDataArray):
+    """DataArray specifications using type aliases, without a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -98,6 +106,8 @@ class Temp3(xs.AsDataArray):
 
 
 class Temp4(BaseModel, xs.AsDataArray):
+    """DataArray specifications using type aliases and Pydantic, without a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),

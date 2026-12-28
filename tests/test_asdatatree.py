@@ -74,6 +74,8 @@ class CustomTree(xr.DataTree):
 
 @dataclass
 class Weathers0(xs.AsDataTree):
+    """DataTree specifications using functions, with a factory."""
+
     temp_0: Annotated[Temp0, xs.node("/0")]
     temp_1: Annotated[Temp0, xs.node("/1")]
     humid_0: Annotated[Humid0, xs.node("/0")]
@@ -89,6 +91,8 @@ class Weathers0(xs.AsDataTree):
 
 @dataclass
 class Weathers1(xs.AsDataTree):
+    """DataTree specifications using type aliases, with a factory."""
+
     temp_0: Annotated[Temp1, xs.node("/0")]
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
@@ -103,6 +107,8 @@ class Weathers1(xs.AsDataTree):
 
 
 class Weathers2(BaseModel, xs.AsDataTree):
+    """DataTree specifications using type aliases and Pydantic, with a factory."""
+
     temp_0: Annotated[Temp1, xs.node("/0")]
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
@@ -118,6 +124,8 @@ class Weathers2(BaseModel, xs.AsDataTree):
 
 @dataclass
 class Weathers3(xs.AsDataTree):
+    """DataTree specifications using type aliases, without a factory."""
+
     temp_0: Annotated[Temp1, xs.node("/0")]
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
@@ -131,6 +139,8 @@ class Weathers3(xs.AsDataTree):
 
 
 class Weathers4(BaseModel, xs.AsDataTree):
+    """DataTree specifications using type aliases and Pydantic, without a factory."""
+
     temp_0: Annotated[Temp1, xs.node("/0")]
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
