@@ -27,14 +27,11 @@ jobs:
           - python3.15-trixie
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
       - run: uv sync --frozen
       - run: ruff format --check ${PYTHON_DIRS}
       - run: ruff check ${PYTHON_DIRS}
       - run: ty check ${PYTHON_DIRS}
       - run: mypy tests
-      - run: npx --yes pyright@1.1.414 tests
+      - run: pyright tests
       - run: pytest -v tests
       - run: docs/build
