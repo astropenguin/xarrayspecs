@@ -1,9 +1,9 @@
 __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 
 # standard library
-from collections.abc import Callable, Hashable, Reversible
+from collections.abc import Callable, Hashable, Iterable, Reversible
 from enum import Enum
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast, get_args, get_origin
 
 # dependencies
 import numpy as np
@@ -12,7 +12,6 @@ import typespecs as ts
 import xarray as xr
 from pandas.api.types import is_scalar
 from typespecs.typing import is_literal
-from typing_extensions import get_args, get_origin
 
 # type hints
 T = TypeVar("T")
@@ -68,7 +67,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     for name, group in specs.groupby("xarrayspecs_node"):
         nodes[name] = to_dataset(group)  # type: ignore
 
-    dt = DataTree.from_dict(nodes)  # type: ignore
+    dt = DataTree.from_dict(nodes)
     dt.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
     dt.name = last(find(specs, Use.NAME).values(), dt.name)
     return dt
@@ -101,13 +100,13 @@ def find(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
-    format: Callable[[Any, pd.Series], T] = lambda data, spec: data,
+    format: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
 ) -> dict[Hashable, T]:
     """Find items in given specification DataFrame with given Xarray use(s)."""
     items: dict[Hashable, T] = {}
 
-    for _, spec in specs.iterrows():
+    for spec in cast(Iterable[Any], specs.itertuples()):
         if (use := spec.xarrayspecs_use) == use_scalar:
             items[spec.xarrayspecs_name] = format(spec.data, spec)
         elif use == use_mapping and spec.data is not None:
@@ -122,13 +121,17 @@ def last(obj: Reversible[T], default: T, /) -> T:
     return next(reversed(obj), default)
 
 
-def variable(data: Any, spec: pd.Series, /) -> tuple[
+def variable(
+    data: Any,
+    spec: Any,
+    /,
+) -> tuple[
     tuple[Hashable, ...] | None,  # dims
     Any,  # data
     dict[Hashable, Any] | None,  # attrs
     dict[Hashable, Any] | None,  # encoding
 ]:
-    """Format given data with given specification Series to an Xarray variable."""
+    """Format given data with given specification row to an Xarray variable."""
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)

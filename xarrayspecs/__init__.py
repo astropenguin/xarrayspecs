@@ -1,39 +1,36 @@
 __all__ = [
-    # submodules
-    "convert",
-    "core",
-    "typing",
-    # aliases (core)
-    "AsDataArray",
-    "AsDataset",
-    "AsDataTree",
-    "asdataarray",
-    "asdataset",
-    "asdatatree",
-    "attrs",
-    "dims",
-    "dtype",
-    "encoding",
-    "name",
-    "node",
-    "use",
-    # aliases (typing)
     "ArrayLike",
-    "Dims",
-    "Dtype",
+    "AsDataArray",
+    "AsDataTree",
+    "AsDataset",
     "Attr",
     "Attrs",
     "Coord",
     "Coords",
     "Data",
     "DataVars",
+    "Dims",
+    "Dtype",
     "Encoding",
     "Factory",
     "Name",
+    "asdataarray",
+    "asdataset",
+    "asdatatree",
+    "attrs",
+    "convert",
+    "core",
+    "dims",
+    "dtype",
+    "encoding",
+    "name",
+    "node",
+    "typing",
+    "use",
 ]
-__version__ = "0.10.1"
+__version__ = "0.11.0"
 
-# dependencies
+# submodules
 from . import convert, core, typing
 from .core import *
 from .typing import *

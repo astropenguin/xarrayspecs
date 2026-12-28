@@ -1,7 +1,7 @@
 author = "Akio Taniguchi"
 copyright = "2026 Akio Taniguchi"
 project = "Xarrayspecs"
-release = version = "0.10.1"
+release = version = "0.11.0"
 
 extensions = [
     "myst_parser",

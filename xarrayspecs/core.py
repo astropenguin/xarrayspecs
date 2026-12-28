@@ -1,7 +1,7 @@
 __all__ = [
     "AsDataArray",
-    "AsDataset",
     "AsDataTree",
+    "AsDataset",
     "asdataarray",
     "asdataset",
     "asdatatree",
@@ -24,6 +24,8 @@ import typespecs as ts
 import xarray as xr
 from readonlydict import Items, ReadonlyDict
 from typing_extensions import ParamSpec
+
+# submodules
 from .convert import to_dataarray, to_dataset, to_datatree, to_specframe
 
 # type hints
@@ -49,7 +51,6 @@ class HasFactory(Protocol[P, T]):
 
 
 class Other(Protocol[P]):
-
     def __init__(self, *args: P.args, **kwargs: P.kwargs) -> None: ...
 
 
@@ -99,7 +100,7 @@ class AsDataTree:
 
 
 @overload
-def asdataarray(obj: HasFactory[P, T], /) -> T: ...  # type: ignore
+def asdataarray(obj: HasFactory[P, T], /) -> T: ...
 @overload
 def asdataarray(obj: Other[P], /) -> xr.DataArray: ...
 def asdataarray(obj: Any, /) -> Any:
@@ -108,7 +109,7 @@ def asdataarray(obj: Any, /) -> Any:
 
 
 @overload
-def asdataset(obj: HasFactory[P, T], /) -> T: ...  # type: ignore
+def asdataset(obj: HasFactory[P, T], /) -> T: ...
 @overload
 def asdataset(obj: Other[P], /) -> xr.Dataset: ...
 def asdataset(obj: Any, /) -> Any:
@@ -117,7 +118,7 @@ def asdataset(obj: Any, /) -> Any:
 
 
 @overload
-def asdatatree(obj: HasFactory[P, T], /) -> T: ...  # type: ignore
+def asdatatree(obj: HasFactory[P, T], /) -> T: ...
 @overload
 def asdatatree(obj: Other[P], /) -> xr.DataTree: ...
 def asdatatree(obj: Any, /) -> Any:

@@ -1,15 +1,13 @@
 __all__ = [
-    # type aliases for Xarray dims and dtype
     "ArrayLike",
-    "Dims",
-    "Dtype",
-    # type aliases for Xarray use
     "Attr",
     "Attrs",
     "Coord",
     "Coords",
     "Data",
     "DataVars",
+    "Dims",
+    "Dtype",
     "Encoding",
     "Factory",
     "Name",
@@ -17,16 +15,19 @@ __all__ = [
 
 # standard library
 from collections.abc import Callable, Hashable, Mapping
-from typing import TYPE_CHECKING, Annotated as Ann, Any, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar
+from typing import Annotated as Ann
 
 # dependencies
 import typespecs as ts
+
+# submodules
 from .core import dims, dtype, use
 
 # type hints
 T = TypeVar("T")
-TDims = TypeVar("TDims", covariant=True)
-TDtype = TypeVar("TDtype", covariant=True)
+TDims = TypeVar("TDims", covariant=True)  # noqa: PLC0105
+TDtype = TypeVar("TDtype", covariant=True)  # noqa: PLC0105
 
 
 class ArrayLike(Protocol[TDims, TDtype]):
