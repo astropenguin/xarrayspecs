@@ -53,7 +53,7 @@ class HasFactory(Protocol[T_co]):
     def factory(self) -> Callable[..., T_co]: ...
 
 
-class SpecType(Protocol[P, T_co]):
+class HasFactoryType(Protocol[P, T_co]):
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> HasFactory[T_co]: ...
 
 
@@ -62,7 +62,7 @@ class AsDataArray:
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
-    def new(cls: SpecType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
     def new(
@@ -79,7 +79,7 @@ class AsDataset:
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
-    def new(cls: SpecType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
     def new(cls: Callable[P, Any], *args: P.args, **kwargs: P.kwargs) -> xr.Dataset: ...
@@ -94,7 +94,7 @@ class AsDataTree:
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
-    def new(cls: SpecType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
     def new(
