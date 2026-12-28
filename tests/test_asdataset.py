@@ -120,5 +120,5 @@ def test_asdataset() -> None:
         lon=np.array([2, 3]),
         date="2026-03-01",
     )
-    xr.testing.assert_equal(ds_0, ds_1)  # type: ignore
-    xr.testing.assert_equal(ds_0, ds_2)  # type: ignore
+    xr.testing.assert_equal(ds_0, ds_1)
+    xr.testing.assert_equal(ds_0, ds_2)
