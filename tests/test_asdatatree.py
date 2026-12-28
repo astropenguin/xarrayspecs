@@ -10,8 +10,6 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 # type hints
-Lat = Literal["lat"]
-Lon = Literal["lon"]
 Temp0 = Annotated[
     NDArray[Any],
     xs.use("data"),
@@ -28,7 +26,7 @@ Humid0 = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Humidity", units="%"),
 ]
-LatCoord0 = Annotated[
+Lat0 = Annotated[
     NDArray[Any],
     xs.use("coord"),
     xs.name("lat"),
@@ -36,7 +34,7 @@ LatCoord0 = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Latitude", units="deg"),
 ]
-LonCoord0 = Annotated[
+Lon0 = Annotated[
     NDArray[Any],
     xs.use("coord"),
     xs.name("lon"),
@@ -46,22 +44,22 @@ LonCoord0 = Annotated[
 ]
 Date0 = Annotated[str, xs.use("attr"), xs.name("date")]
 Temp1 = Annotated[
-    xs.Data[tuple[Lon, Lat], np.float64],
+    xs.Data[tuple[Literal["lon"], Literal["lat"]], np.float64],
     xs.name("temp"),
     xs.attrs(long_name="Temperature", units="K"),
 ]
 Humid1 = Annotated[
-    xs.Data[tuple[Lon, Lat], np.float64],
+    xs.Data[tuple[Literal["lon"], Literal["lat"]], np.float64],
     xs.name("humid"),
     xs.attrs(long_name="Humidity", units="%"),
 ]
-LatCoord1 = Annotated[
-    xs.Coord[Lat, np.float64],
+Lat1 = Annotated[
+    xs.Coord[Literal["lat"], np.float64],
     xs.name("lat"),
     xs.attrs(long_name="Latitude", units="deg"),
 ]
-LonCoord1 = Annotated[
-    xs.Coord[Lon, np.float64],
+Lon1 = Annotated[
+    xs.Coord[Literal["lon"], np.float64],
     xs.name("lon"),
     xs.attrs(long_name="Longitude", units="deg"),
 ]
@@ -80,10 +78,10 @@ class Weathers0(xs.AsDataTree):
     temp_1: Annotated[Temp0, xs.node("/1")]
     humid_0: Annotated[Humid0, xs.node("/0")]
     humid_1: Annotated[Humid0, xs.node("/1")]
-    lat_0: Annotated[LatCoord0, xs.node("/0")]
-    lat_1: Annotated[LatCoord0, xs.node("/1")]
-    lon_0: Annotated[LonCoord0, xs.node("/0")]
-    lon_1: Annotated[LonCoord0, xs.node("/1")]
+    lat_0: Annotated[Lat0, xs.node("/0")]
+    lat_1: Annotated[Lat0, xs.node("/1")]
+    lon_0: Annotated[Lon0, xs.node("/0")]
+    lon_1: Annotated[Lon0, xs.node("/1")]
     date_0: Annotated[Date0, xs.node("/0")]
     date_1: Annotated[Date0, xs.node("/1")]
     factory: Annotated[type[CustomTree], xs.use("factory")] = CustomTree
@@ -97,10 +95,10 @@ class Weathers1(xs.AsDataTree):
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
     humid_1: Annotated[Humid1, xs.node("/1")]
-    lat_0: Annotated[LatCoord1, xs.node("/0")]
-    lat_1: Annotated[LatCoord1, xs.node("/1")]
-    lon_0: Annotated[LonCoord1, xs.node("/0")]
-    lon_1: Annotated[LonCoord1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
     date_0: Annotated[Date1, xs.node("/0")]
     date_1: Annotated[Date1, xs.node("/1")]
     factory: xs.Factory[CustomTree] = CustomTree
@@ -113,10 +111,10 @@ class Weathers2(BaseModel, xs.AsDataTree):
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
     humid_1: Annotated[Humid1, xs.node("/1")]
-    lat_0: Annotated[LatCoord1, xs.node("/0")]
-    lat_1: Annotated[LatCoord1, xs.node("/1")]
-    lon_0: Annotated[LonCoord1, xs.node("/0")]
-    lon_1: Annotated[LonCoord1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
     date_0: Annotated[Date1, xs.node("/0")]
     date_1: Annotated[Date1, xs.node("/1")]
     factory: xs.Factory[CustomTree] = CustomTree
@@ -130,10 +128,10 @@ class Weathers3(xs.AsDataTree):
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
     humid_1: Annotated[Humid1, xs.node("/1")]
-    lat_0: Annotated[LatCoord1, xs.node("/0")]
-    lat_1: Annotated[LatCoord1, xs.node("/1")]
-    lon_0: Annotated[LonCoord1, xs.node("/0")]
-    lon_1: Annotated[LonCoord1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
     date_0: Annotated[Date1, xs.node("/0")]
     date_1: Annotated[Date1, xs.node("/1")]
 
@@ -145,10 +143,10 @@ class Weathers4(BaseModel, xs.AsDataTree):
     temp_1: Annotated[Temp1, xs.node("/1")]
     humid_0: Annotated[Humid1, xs.node("/0")]
     humid_1: Annotated[Humid1, xs.node("/1")]
-    lat_0: Annotated[LatCoord1, xs.node("/0")]
-    lat_1: Annotated[LatCoord1, xs.node("/1")]
-    lon_0: Annotated[LonCoord1, xs.node("/0")]
-    lon_1: Annotated[LonCoord1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
     date_0: Annotated[Date1, xs.node("/0")]
     date_1: Annotated[Date1, xs.node("/1")]
 
