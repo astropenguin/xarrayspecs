@@ -10,6 +10,8 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 # type hints
+Lat = Literal["lat"]
+Lon = Literal["lon"]
 Temp0 = Annotated[
     NDArray[Any],
     xs.use("data"),
@@ -44,22 +46,22 @@ Lon0 = Annotated[
 ]
 Date0 = Annotated[str, xs.use("attr"), xs.name("date")]
 Temp1 = Annotated[
-    xs.Data[tuple[Literal["lon"], Literal["lat"]], np.float64],
+    xs.Data[tuple[Lon, Lat], np.float64],
     xs.name("temp"),
     xs.attrs(long_name="Temperature", units="K"),
 ]
 Humid1 = Annotated[
-    xs.Data[tuple[Literal["lon"], Literal["lat"]], np.float64],
+    xs.Data[tuple[Lon, Lat], np.float64],
     xs.name("humid"),
     xs.attrs(long_name="Humidity", units="%"),
 ]
 Lat1 = Annotated[
-    xs.Coord[Literal["lat"], np.float64],
+    xs.Coord[Lat, np.float64],
     xs.name("lat"),
     xs.attrs(long_name="Latitude", units="deg"),
 ]
 Lon1 = Annotated[
-    xs.Coord[Literal["lon"], np.float64],
+    xs.Coord[Lon, np.float64],
     xs.name("lon"),
     xs.attrs(long_name="Longitude", units="deg"),
 ]
