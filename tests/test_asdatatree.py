@@ -1,14 +1,18 @@
 # standard library
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
+import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
+from pydantic import BaseModel
 
 # type hints
-Temp = Annotated[
+Lat = Literal["lat"]
+Lon = Literal["lon"]
+Temp0 = Annotated[
     NDArray[Any],
     xs.use("data"),
     xs.name("temp"),
@@ -16,7 +20,7 @@ Temp = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Temperature", units="K"),
 ]
-Humid = Annotated[
+Humid0 = Annotated[
     NDArray[Any],
     xs.use("data"),
     xs.name("humid"),
@@ -24,7 +28,7 @@ Humid = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Humidity", units="%"),
 ]
-Lat = Annotated[
+Lat0 = Annotated[
     NDArray[Any],
     xs.use("coord"),
     xs.name("lat"),
@@ -32,7 +36,7 @@ Lat = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Latitude", units="deg"),
 ]
-Lon = Annotated[
+Lon0 = Annotated[
     NDArray[Any],
     xs.use("coord"),
     xs.name("lon"),
@@ -40,25 +44,118 @@ Lon = Annotated[
     xs.dtype(np.float64),
     xs.attrs(long_name="Longitude", units="deg"),
 ]
-Date = Annotated[str, xs.use("attr"), xs.name("date")]
+Date0 = Annotated[str, xs.use("attr"), xs.name("date")]
+Temp1 = Annotated[
+    xs.Data[tuple[Lon, Lat], np.float64],
+    xs.name("temp"),
+    xs.attrs(long_name="Temperature", units="K"),
+]
+Humid1 = Annotated[
+    xs.Data[tuple[Lon, Lat], np.float64],
+    xs.name("humid"),
+    xs.attrs(long_name="Humidity", units="%"),
+]
+Lat1 = Annotated[
+    xs.Coord[Lat, np.float64],
+    xs.name("lat"),
+    xs.attrs(long_name="Latitude", units="deg"),
+]
+Lon1 = Annotated[
+    xs.Coord[Lon, np.float64],
+    xs.name("lon"),
+    xs.attrs(long_name="Longitude", units="deg"),
+]
+Date1 = Annotated[xs.Attr[str], xs.name("date")]
+
+
+class CustomTree(xr.DataTree):
+    __slots__ = ()
 
 
 @dataclass
-class Weathers(xs.AsDataTree):
-    temp_0: Annotated[Temp, xs.node("/0")]
-    temp_1: Annotated[Temp, xs.node("/1")]
-    humid_0: Annotated[Humid, xs.node("/0")]
-    humid_1: Annotated[Humid, xs.node("/1")]
-    lat_0: Annotated[Lat, xs.node("/0")]
-    lat_1: Annotated[Lat, xs.node("/1")]
-    lon_0: Annotated[Lon, xs.node("/0")]
-    lon_1: Annotated[Lon, xs.node("/1")]
-    date_0: Annotated[Date, xs.node("/0")]
-    date_1: Annotated[Date, xs.node("/1")]
+class Weathers0(xs.AsDataTree):
+    """DataTree specifications using functions, with a factory."""
+
+    temp_0: Annotated[Temp0, xs.node("/0")]
+    temp_1: Annotated[Temp0, xs.node("/1")]
+    humid_0: Annotated[Humid0, xs.node("/0")]
+    humid_1: Annotated[Humid0, xs.node("/1")]
+    lat_0: Annotated[Lat0, xs.node("/0")]
+    lat_1: Annotated[Lat0, xs.node("/1")]
+    lon_0: Annotated[Lon0, xs.node("/0")]
+    lon_1: Annotated[Lon0, xs.node("/1")]
+    date_0: Annotated[Date0, xs.node("/0")]
+    date_1: Annotated[Date0, xs.node("/1")]
+    factory: Annotated[type[CustomTree], xs.use("factory")] = CustomTree
+
+
+@dataclass
+class Weathers1(xs.AsDataTree):
+    """DataTree specifications using type aliases, with a factory."""
+
+    temp_0: Annotated[Temp1, xs.node("/0")]
+    temp_1: Annotated[Temp1, xs.node("/1")]
+    humid_0: Annotated[Humid1, xs.node("/0")]
+    humid_1: Annotated[Humid1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
+    date_0: Annotated[Date1, xs.node("/0")]
+    date_1: Annotated[Date1, xs.node("/1")]
+    factory: xs.Factory[CustomTree] = CustomTree
+
+
+class Weathers2(BaseModel, xs.AsDataTree):
+    """DataTree specifications using type aliases and Pydantic, with a factory."""
+
+    temp_0: Annotated[Temp1, xs.node("/0")]
+    temp_1: Annotated[Temp1, xs.node("/1")]
+    humid_0: Annotated[Humid1, xs.node("/0")]
+    humid_1: Annotated[Humid1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
+    date_0: Annotated[Date1, xs.node("/0")]
+    date_1: Annotated[Date1, xs.node("/1")]
+    factory: xs.Factory[CustomTree] = CustomTree
+
+
+@dataclass
+class Weathers3(xs.AsDataTree):
+    """DataTree specifications using type aliases, without a factory."""
+
+    temp_0: Annotated[Temp1, xs.node("/0")]
+    temp_1: Annotated[Temp1, xs.node("/1")]
+    humid_0: Annotated[Humid1, xs.node("/0")]
+    humid_1: Annotated[Humid1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
+    date_0: Annotated[Date1, xs.node("/0")]
+    date_1: Annotated[Date1, xs.node("/1")]
+
+
+class Weathers4(BaseModel, xs.AsDataTree):
+    """DataTree specifications using type aliases and Pydantic, without a factory."""
+
+    temp_0: Annotated[Temp1, xs.node("/0")]
+    temp_1: Annotated[Temp1, xs.node("/1")]
+    humid_0: Annotated[Humid1, xs.node("/0")]
+    humid_1: Annotated[Humid1, xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0")]
+    lat_1: Annotated[Lat1, xs.node("/1")]
+    lon_0: Annotated[Lon1, xs.node("/0")]
+    lon_1: Annotated[Lon1, xs.node("/1")]
+    date_0: Annotated[Date1, xs.node("/0")]
+    date_1: Annotated[Date1, xs.node("/1")]
 
 
 def test_asdatatree() -> None:
-    Weathers.new(
+    np.random.seed(0)
+    dt_0 = Weathers0.new(
         np.random.uniform(273, 293, size=(2, 2)),
         np.random.uniform(273, 293, size=(2, 2)),
         np.random.uniform(0, 100, size=(2, 2)),
@@ -70,3 +167,93 @@ def test_asdatatree() -> None:
         "2026-03-01",
         "2026-03-01",
     )
+    np.random.seed(0)
+    dt_1 = Weathers1.new(
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.arange(2),
+        np.arange(2) + 1,
+        np.arange(2),
+        np.arange(2) + 1,
+        "2026-03-01",
+        "2026-03-01",
+    )
+    np.random.seed(0)
+    dt_2 = Weathers2.new(
+        temp_0=np.random.uniform(273, 293, size=(2, 2)),
+        temp_1=np.random.uniform(273, 293, size=(2, 2)),
+        humid_0=np.random.uniform(0, 100, size=(2, 2)),
+        humid_1=np.random.uniform(0, 100, size=(2, 2)),
+        lat_0=np.arange(2),
+        lat_1=np.arange(2) + 1,
+        lon_0=np.arange(2),
+        lon_1=np.arange(2) + 1,
+        date_0="2026-03-01",
+        date_1="2026-03-01",
+    )
+    xr.testing.assert_equal(dt_0, dt_1)
+    xr.testing.assert_equal(dt_0, dt_2)
+    assert_type(dt_0, CustomTree)
+    assert_type(dt_1, CustomTree)
+    assert_type(dt_2, CustomTree)
+    assert type(dt_0) is CustomTree
+    assert type(dt_1) is CustomTree
+    assert type(dt_2) is CustomTree
+
+
+def test_asdatatree_without_factory() -> None:
+    np.random.seed(0)
+    dt_3 = Weathers3.new(
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.arange(2),
+        np.arange(2) + 1,
+        np.arange(2),
+        np.arange(2) + 1,
+        "2026-03-01",
+        "2026-03-01",
+    )
+    np.random.seed(0)
+    dt_4 = Weathers4.new(
+        temp_0=np.random.uniform(273, 293, size=(2, 2)),
+        temp_1=np.random.uniform(273, 293, size=(2, 2)),
+        humid_0=np.random.uniform(0, 100, size=(2, 2)),
+        humid_1=np.random.uniform(0, 100, size=(2, 2)),
+        lat_0=np.arange(2),
+        lat_1=np.arange(2) + 1,
+        lon_0=np.arange(2),
+        lon_1=np.arange(2) + 1,
+        date_0="2026-03-01",
+        date_1="2026-03-01",
+    )
+    xr.testing.assert_equal(dt_3, dt_4)
+    assert_type(dt_3, xr.DataTree)
+    assert_type(dt_4, xr.DataTree)
+    assert type(dt_3) is xr.DataTree
+    assert type(dt_4) is xr.DataTree
+
+
+# calls that type checkers must reject (unused ignore comments are reported)
+if TYPE_CHECKING:
+    x: Any = None
+
+    # missing arguments
+    Weathers0.new()  # type: ignore
+    Weathers1.new()  # type: ignore
+    Weathers2.new()  # type: ignore
+    Weathers3.new()  # type: ignore
+    Weathers4.new()  # type: ignore
+
+    # wrong type of argument
+    Weathers0.new(x, x, x, x, x, x, x, x, x, 0)  # type: ignore
+    Weathers1.new(x, x, x, x, x, x, x, x, x, 0)  # type: ignore
+    Weathers3.new(x, x, x, x, x, x, x, x, x, 0)  # type: ignore
+
+    # unexpected argument
+    Weathers0.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore
+    Weathers1.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore
+    Weathers3.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore

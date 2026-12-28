@@ -1,6 +1,6 @@
 # standard library
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
@@ -20,6 +20,8 @@ class CustomSet(xr.Dataset):
 
 @dataclass
 class Weather0(xs.AsDataset):
+    """Dataset specifications using functions, with a factory."""
+
     temp: Annotated[
         NDArray[Any],
         xs.use("data"),
@@ -54,6 +56,8 @@ class Weather0(xs.AsDataset):
 
 @dataclass
 class Weather1(xs.AsDataset):
+    """Dataset specifications using type aliases, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -75,6 +79,8 @@ class Weather1(xs.AsDataset):
 
 
 class Weather2(BaseModel, xs.AsDataset):
+    """Dataset specifications using type aliases and Pydantic, with a factory."""
+
     temp: Annotated[
         xs.Data[tuple[Lon, Lat], np.float64],
         xs.attrs(long_name="Temperature", units="K"),
@@ -93,6 +99,51 @@ class Weather2(BaseModel, xs.AsDataset):
     ]
     date: xs.Attr[str]
     factory: xs.Factory[CustomSet] = CustomSet
+
+
+@dataclass
+class Weather3(xs.AsDataset):
+    """Dataset specifications using type aliases, without a factory."""
+
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    humid: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Humidity", units="%"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
+
+
+class Weather4(BaseModel, xs.AsDataset):
+    """Dataset specifications using type aliases and Pydantic, without a factory."""
+
+    temp: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Temperature", units="K"),
+    ]
+    humid: Annotated[
+        xs.Data[tuple[Lon, Lat], np.float64],
+        xs.attrs(long_name="Humidity", units="%"),
+    ]
+    lat: Annotated[
+        xs.Coord[Lat, np.float64],
+        xs.attrs(long_name="Latitude", units="deg"),
+    ]
+    lon: Annotated[
+        xs.Coord[Lon, np.float64],
+        xs.attrs(long_name="Longitude", units="deg"),
+    ]
+    date: xs.Attr[str]
 
 
 def test_asdataset() -> None:
@@ -122,3 +173,57 @@ def test_asdataset() -> None:
     )
     xr.testing.assert_equal(ds_0, ds_1)
     xr.testing.assert_equal(ds_0, ds_2)
+    assert_type(ds_0, CustomSet)
+    assert_type(ds_1, CustomSet)
+    assert_type(ds_2, CustomSet)
+    assert type(ds_0) is CustomSet
+    assert type(ds_1) is CustomSet
+    assert type(ds_2) is CustomSet
+
+
+def test_asdataset_without_factory() -> None:
+    np.random.seed(0)
+    ds_3 = Weather3.new(
+        np.random.uniform(273, 293, size=(2, 2)),
+        np.random.uniform(0, 100, size=(2, 2)),
+        np.array([0, 1]),
+        np.array([2, 3]),
+        "2026-03-01",
+    )
+    np.random.seed(0)
+    ds_4 = Weather4.new(
+        temp=np.random.uniform(273, 293, size=(2, 2)),
+        humid=np.random.uniform(0, 100, size=(2, 2)),
+        lat=np.array([0, 1]),
+        lon=np.array([2, 3]),
+        date="2026-03-01",
+    )
+    xr.testing.assert_equal(ds_3, ds_4)
+    assert_type(ds_3, xr.Dataset)
+    assert_type(ds_4, xr.Dataset)
+    assert type(ds_3) is xr.Dataset
+    assert type(ds_4) is xr.Dataset
+
+
+# calls that type checkers must reject (unused ignore comments are reported)
+if TYPE_CHECKING:
+    x: Any = None
+
+    # missing arguments
+    Weather0.new()  # type: ignore
+    Weather1.new()  # type: ignore
+    Weather2.new()  # type: ignore
+    Weather3.new()  # type: ignore
+    Weather4.new()  # type: ignore
+
+    # wrong type of argument
+    Weather0.new(x, x, x, x, 0)  # type: ignore
+    Weather1.new(x, x, x, x, 0)  # type: ignore
+    Weather2.new(temp=x, humid=x, lat=x, lon=x, date=0)  # type: ignore
+    Weather3.new(x, x, x, x, 0)  # type: ignore
+    Weather4.new(temp=x, humid=x, lat=x, lon=x, date=0)  # type: ignore
+
+    # unexpected argument (Pydantic ignores it by default)
+    Weather0.new(x, x, x, x, "a", unknown=0)  # type: ignore
+    Weather1.new(x, x, x, x, "a", unknown=0)  # type: ignore
+    Weather3.new(x, x, x, x, "a", unknown=0)  # type: ignore

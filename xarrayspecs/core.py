@@ -15,7 +15,6 @@ __all__ = [
 ]
 
 # standard library
-from builtins import type as Type
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from typing import Any, Literal, Protocol, TypeVar, overload
 
@@ -31,6 +30,11 @@ from .convert import to_dataarray, to_dataset, to_datatree, to_specframe
 # type hints
 P = ParamSpec("P")
 T = TypeVar("T", bound=xr.DataArray | xr.Dataset | xr.DataTree)
+T_co = TypeVar(
+    "T_co",
+    bound=xr.DataArray | xr.Dataset | xr.DataTree,
+    covariant=True,
+)
 Use = Literal[
     "attr",
     "attrs",
@@ -44,25 +48,26 @@ Use = Literal[
 ]
 
 
-class HasFactory(Protocol[P, T]):
-    factory: Callable[..., T]
+class HasFactory(Protocol[T_co]):
+    @property
+    def factory(self) -> Callable[..., T_co]: ...
 
-    def __init__(self, *args: P.args, **kwargs: P.kwargs) -> None: ...
 
-
-class Other(Protocol[P]):
-    def __init__(self, *args: P.args, **kwargs: P.kwargs) -> None: ...
+class HasFactoryType(Protocol[P, T_co]):
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> HasFactory[T_co]: ...
 
 
 class AsDataArray:
     """Mixin class for Xarray DataArray specifications."""
 
     @overload
-    @classmethod
-    def new(cls: Type[HasFactory[P, T]], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    @classmethod  # pyright: ignore[reportArgumentType]
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
-    def new(cls: Type[Other[P]], *args: P.args, **kwargs: P.kwargs) -> xr.DataArray: ...
+    def new(
+        cls: Callable[P, Any], *args: P.args, **kwargs: P.kwargs
+    ) -> xr.DataArray: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Convert the Xarray specifications to an Xarray DataArray."""
@@ -73,11 +78,11 @@ class AsDataset:
     """Mixin class for Xarray Dataset specifications."""
 
     @overload
-    @classmethod
-    def new(cls: Type[HasFactory[P, T]], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    @classmethod  # pyright: ignore[reportArgumentType]
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
-    def new(cls: Type[Other[P]], *args: P.args, **kwargs: P.kwargs) -> xr.Dataset: ...
+    def new(cls: Callable[P, Any], *args: P.args, **kwargs: P.kwargs) -> xr.Dataset: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Convert the Xarray specifications to an Xarray Dataset."""
@@ -88,11 +93,13 @@ class AsDataTree:
     """Mixin class for Xarray DataTree specifications."""
 
     @overload
-    @classmethod
-    def new(cls: Type[HasFactory[P, T]], *args: P.args, **kwargs: P.kwargs) -> T: ...
+    @classmethod  # pyright: ignore[reportArgumentType]
+    def new(cls: HasFactoryType[P, T], *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     @classmethod
-    def new(cls: Type[Other[P]], *args: P.args, **kwargs: P.kwargs) -> xr.DataTree: ...
+    def new(
+        cls: Callable[P, Any], *args: P.args, **kwargs: P.kwargs
+    ) -> xr.DataTree: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Convert the Xarray specifications to an Xarray DataTree."""
@@ -100,27 +107,27 @@ class AsDataTree:
 
 
 @overload
-def asdataarray(obj: HasFactory[P, T], /) -> T: ...
+def asdataarray(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def asdataarray(obj: Other[P], /) -> xr.DataArray: ...
+def asdataarray(obj: Any, /) -> xr.DataArray: ...
 def asdataarray(obj: Any, /) -> Any:
     """Convert given Xarray specifications to an Xarray DataArray."""
     return to_dataarray(to_specframe(obj))
 
 
 @overload
-def asdataset(obj: HasFactory[P, T], /) -> T: ...
+def asdataset(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def asdataset(obj: Other[P], /) -> xr.Dataset: ...
+def asdataset(obj: Any, /) -> xr.Dataset: ...
 def asdataset(obj: Any, /) -> Any:
     """Convert given Xarray specifications to an Xarray Dataset."""
     return to_dataset(to_specframe(obj))
 
 
 @overload
-def asdatatree(obj: HasFactory[P, T], /) -> T: ...
+def asdatatree(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def asdatatree(obj: Other[P], /) -> xr.DataTree: ...
+def asdatatree(obj: Any, /) -> xr.DataTree: ...
 def asdatatree(obj: Any, /) -> Any:
     """Convert given Xarray specifications to an Xarray DataTree."""
     return to_datatree(to_specframe(obj))
