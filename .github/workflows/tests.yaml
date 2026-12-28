@@ -31,5 +31,7 @@ jobs:
       - run: ruff format --check ${PYTHON_DIRS}
       - run: ruff check ${PYTHON_DIRS}
       - run: ty check ${PYTHON_DIRS}
+      - run: mypy tests
+      - run: pyright tests
       - run: pytest -v tests
       - run: docs/build
