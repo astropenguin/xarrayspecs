@@ -131,6 +131,9 @@ def test_asdataset() -> None:
     assert_type(ds_0, CustomSet)
     assert_type(ds_1, CustomSet)
     assert_type(ds_2, CustomSet)
+    assert type(ds_0) is CustomSet
+    assert type(ds_1) is CustomSet
+    assert type(ds_2) is CustomSet
 
 
 def test_asdataset_without_factory() -> None:

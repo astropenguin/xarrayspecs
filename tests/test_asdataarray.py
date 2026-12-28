@@ -113,6 +113,9 @@ def test_asdataarray() -> None:
     assert_type(da_0, CustomArray)
     assert_type(da_1, CustomArray)
     assert_type(da_2, CustomArray)
+    assert type(da_0) is CustomArray
+    assert type(da_1) is CustomArray
+    assert type(da_2) is CustomArray
 
 
 def test_asdataarray_without_factory() -> None:
