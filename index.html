@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 
@@ -8,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Xarrayspecs &#8212; Xarrayspecs 0.10.1 documentation</title>
+    <title>Xarrayspecs &#8212; Xarrayspecs 0.11.0 documentation</title>
   
   
   
@@ -27,25 +26,25 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=a95f357e85573c9b56d5" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=a95f357e85573c9b56d5"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=261ea15a"></script>
+    <script src="_static/documentation_options.js?v=f3b36f1a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.19.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.10.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -54,8 +53,9 @@
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="xarrayspecs package" href="_apidoc/xarrayspecs.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.10.1" />
+  <meta name="docsearch:version" content="0.11.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -103,7 +103,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -138,7 +138,7 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Home
   </a>
 </li>
@@ -161,7 +161,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -192,15 +192,15 @@
         <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -226,7 +226,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
@@ -235,7 +235,7 @@
   
 
   
-    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -251,7 +251,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -268,7 +268,7 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="#">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
     Home
   </a>
 </li>
@@ -313,15 +313,15 @@
           <div class="navbar-item">
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -401,37 +401,37 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Temp</span><span class="p">(</span><span class="n">xs</span><span class="o">.</span><span class="n">AsDataArray</span><span class="p">):</span>
     <span class="n">temp</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">,</span> <span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Temperature&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;K&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Temperature"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"K"</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">lat</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Latitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Latitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">lon</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Longitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Longitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
     <span class="p">]</span>
-    <span class="n">date</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;attr&quot;</span><span class="p">)]</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"attr"</span><span class="p">)]</span>
 
 
 <span class="n">Temp</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
     <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">273</span><span class="p">,</span> <span class="mi">293</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]),</span>
-    <span class="s2">&quot;2026-03-01&quot;</span><span class="p">,</span>
+    <span class="s2">"2026-03-01"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">xarray</span><span class="o">.</span><span class="n">DataArray</span> <span class="s1">&#39;temp&#39;</span> <span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="mi">2</span><span class="p">)</span><span class="o">&gt;</span> <span class="n">Size</span><span class="p">:</span> <span class="mi">32</span><span class="n">B</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">xarray</span><span class="o">.</span><span class="n">DataArray</span> <span class="s1">'temp'</span> <span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lat</span><span class="p">:</span> <span class="mi">2</span><span class="p">)</span><span class="o">&gt;</span> <span class="n">Size</span><span class="p">:</span> <span class="mi">32</span><span class="n">B</span>
 <span class="n">array</span><span class="p">([[</span><span class="mf">283.97627008</span><span class="p">,</span> <span class="mf">287.30378733</span><span class="p">],</span>
        <span class="p">[</span><span class="mf">285.05526752</span><span class="p">,</span> <span class="mf">283.89766366</span><span class="p">]])</span>
 <span class="n">Coordinates</span><span class="p">:</span>
@@ -450,33 +450,33 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">Weather</span><span class="p">(</span><span class="n">xs</span><span class="o">.</span><span class="n">AsDataset</span><span class="p">):</span>
     <span class="n">temp</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">,</span> <span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Temperature&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;K&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Temperature"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"K"</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">humid</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">,</span> <span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Humidity&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;%&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Humidity"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"%"</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">lat</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Latitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Latitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">lon</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">),</span>
         <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Longitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+        <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Longitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
     <span class="p">]</span>
-    <span class="n">date</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;attr&quot;</span><span class="p">)]</span>
+    <span class="n">date</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"attr"</span><span class="p">)]</span>
 
 
 <span class="n">Weather</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
@@ -484,7 +484,7 @@
     <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]),</span>
-    <span class="s2">&quot;2026-03-01&quot;</span><span class="p">,</span>
+    <span class="s2">"2026-03-01"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -505,51 +505,51 @@
 <h3>Xarray DataTree Specifications<a class="headerlink" href="#xarray-datatree-specifications" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Temp</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span>
     <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">&quot;temp&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">,</span> <span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">"temp"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">),</span>
     <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Temperature&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;K&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Temperature"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"K"</span><span class="p">),</span>
 <span class="p">]</span>
 <span class="n">Humid</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span>
     <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">&quot;humid&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">,</span> <span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">"humid"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">),</span>
     <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Humidity&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;%&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Humidity"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"%"</span><span class="p">),</span>
 <span class="p">]</span>
 <span class="n">Lat</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span>
     <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">&quot;lat&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lat&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">),</span>
     <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Latitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Latitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
 <span class="p">]</span>
 <span class="n">Lon</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span>
     <span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;coord&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">&quot;lon&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"coord"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">dims</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">),</span>
     <span class="n">xs</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">&quot;Longitude&quot;</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">&quot;deg&quot;</span><span class="p">),</span>
+    <span class="n">xs</span><span class="o">.</span><span class="n">attrs</span><span class="p">(</span><span class="n">long_name</span><span class="o">=</span><span class="s2">"Longitude"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"deg"</span><span class="p">),</span>
 <span class="p">]</span>
-<span class="n">Date</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;attr&quot;</span><span class="p">),</span> <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">&quot;date&quot;</span><span class="p">)]</span>
+<span class="n">Date</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"attr"</span><span class="p">),</span> <span class="n">xs</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)]</span>
 
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Weathers</span><span class="p">(</span><span class="n">xs</span><span class="o">.</span><span class="n">AsDataTree</span><span class="p">):</span>
-    <span class="n">temp_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Temp</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/0&quot;</span><span class="p">)]</span>
-    <span class="n">temp_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Temp</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/1&quot;</span><span class="p">)]</span>
-    <span class="n">humid_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Humid</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/0&quot;</span><span class="p">)]</span>
-    <span class="n">humid_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Humid</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/1&quot;</span><span class="p">)]</span>
-    <span class="n">lat_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lat</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/0&quot;</span><span class="p">)]</span>
-    <span class="n">lat_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lat</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/1&quot;</span><span class="p">)]</span>
-    <span class="n">lon_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lon</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/0&quot;</span><span class="p">)]</span>
-    <span class="n">lon_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lon</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/1&quot;</span><span class="p">)]</span>
-    <span class="n">date_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Date</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/0&quot;</span><span class="p">)]</span>
-    <span class="n">date_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Date</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">&quot;/1&quot;</span><span class="p">)]</span>
+    <span class="n">temp_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Temp</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/0"</span><span class="p">)]</span>
+    <span class="n">temp_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Temp</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/1"</span><span class="p">)]</span>
+    <span class="n">humid_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Humid</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/0"</span><span class="p">)]</span>
+    <span class="n">humid_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Humid</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/1"</span><span class="p">)]</span>
+    <span class="n">lat_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lat</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/0"</span><span class="p">)]</span>
+    <span class="n">lat_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lat</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/1"</span><span class="p">)]</span>
+    <span class="n">lon_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lon</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/0"</span><span class="p">)]</span>
+    <span class="n">lon_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Lon</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/1"</span><span class="p">)]</span>
+    <span class="n">date_0</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Date</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/0"</span><span class="p">)]</span>
+    <span class="n">date_1</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Date</span><span class="p">,</span> <span class="n">xs</span><span class="o">.</span><span class="n">node</span><span class="p">(</span><span class="s2">"/1"</span><span class="p">)]</span>
 
 
 <span class="n">Weathers</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
@@ -561,8 +561,8 @@
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]),</span>
     <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]),</span>
-    <span class="s2">&quot;2026-03-01&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;2026-03-01&quot;</span><span class="p">,</span>
+    <span class="s2">"2026-03-01"</span><span class="p">,</span>
+    <span class="s2">"2026-03-01"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -622,7 +622,7 @@ Group: /
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -666,8 +666,8 @@ Group: /
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=a95f357e85573c9b56d5"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=a95f357e85573c9b56d5"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -687,8 +687,7 @@ Group: /
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
-    <br/>
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
   </p>
 </div>
       
@@ -701,7 +700,7 @@ Group: /
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.19.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
