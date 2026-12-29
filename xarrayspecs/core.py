@@ -1,3 +1,5 @@
+"""Core features to define and convert Xarray specifications."""
+
 __all__ = [
     "AsDataArray",
     "AsDataTree",
@@ -46,19 +48,30 @@ Use = Literal[
     "factory",
     "name",
 ]
+"""Type alias for Xarray uses. See ``use`` for details."""
 
 
 class HasFactory(Protocol[T_co]):
+    """Protocol for objects that have a factory of an Xarray object."""
+
     @property
-    def factory(self) -> Callable[..., T_co]: ...
+    def factory(self) -> Callable[..., T_co]:
+        """Function (or class) to create the Xarray object."""
+        ...
 
 
 class HasFactoryType(Protocol[P, T_co]):
+    """Protocol for classes whose instances have a factory of an Xarray object."""
+
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> HasFactory[T_co]: ...
 
 
 class AsDataArray:
-    """Mixin class for Xarray DataArray specifications."""
+    """Mixin class for Xarray DataArray specifications.
+
+    It adds the ``new`` class method that creates an Xarray DataArray
+    to a class with Xarray specifications (e.g., dataclass).
+    """
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
@@ -70,12 +83,28 @@ class AsDataArray:
     ) -> xr.DataArray: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
-        """Convert the Xarray specifications to an Xarray DataArray."""
+        """Create an Xarray DataArray from the Xarray specifications.
+
+        ``DataArraySpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdataarray(DataArraySpecs(*args, **kwargs))``,
+        where ``DataArraySpecs`` is a class that inherits this class.
+
+        Args:
+            *args: Positional arguments to create an instance of the class.
+            **kwargs: Keyword arguments to create an instance of the class.
+
+        Returns:
+            Xarray DataArray created from the instance.
+        """
         return asdataarray(cls(*args, **kwargs))
 
 
 class AsDataset:
-    """Mixin class for Xarray Dataset specifications."""
+    """Mixin class for Xarray Dataset specifications.
+
+    It adds the ``new`` class method that creates an Xarray Dataset
+    to a class with Xarray specifications (e.g., dataclass).
+    """
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
@@ -85,12 +114,28 @@ class AsDataset:
     def new(cls: Callable[P, Any], *args: P.args, **kwargs: P.kwargs) -> xr.Dataset: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
-        """Convert the Xarray specifications to an Xarray Dataset."""
+        """Create an Xarray Dataset from the Xarray specifications.
+
+        ``DatasetSpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdataset(DatasetSpecs(*args, **kwargs))``,
+        where ``DatasetSpecs`` is a class that inherits this class.
+
+        Args:
+            *args: Positional arguments to create an instance of the class.
+            **kwargs: Keyword arguments to create an instance of the class.
+
+        Returns:
+            Xarray Dataset created from the instance.
+        """
         return asdataset(cls(*args, **kwargs))
 
 
 class AsDataTree:
-    """Mixin class for Xarray DataTree specifications."""
+    """Mixin class for Xarray DataTree specifications.
+
+    It adds the ``new`` class method that creates an Xarray DataTree
+    to a class with Xarray specifications (e.g., dataclass).
+    """
 
     @overload
     @classmethod  # pyright: ignore[reportArgumentType]
@@ -102,7 +147,19 @@ class AsDataTree:
     ) -> xr.DataTree: ...
     @classmethod
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
-        """Convert the Xarray specifications to an Xarray DataTree."""
+        """Create an Xarray DataTree from the Xarray specifications.
+
+        ``DataTreeSpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdatatree(DataTreeSpecs(*args, **kwargs))``,
+        where ``DataTreeSpecs`` is a class that inherits this class.
+
+        Args:
+            *args: Positional arguments to create an instance of the class.
+            **kwargs: Keyword arguments to create an instance of the class.
+
+        Returns:
+            Xarray DataTree created from the instance.
+        """
         return asdatatree(cls(*args, **kwargs))
 
 
@@ -111,7 +168,23 @@ def asdataarray(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverla
 @overload
 def asdataarray(obj: Any, /) -> xr.DataArray: ...
 def asdataarray(obj: Any, /) -> Any:
-    """Convert given Xarray specifications to an Xarray DataArray."""
+    """Convert given object to an Xarray DataArray.
+
+    ``asdataarray(DataArraySpecs(*args, **kwargs))`` is equivalent to
+    ``DataArraySpecs.new(*args, **kwargs)``,
+    where ``DataArraySpecs`` is a class that inherits ``AsDataArray``.
+
+    Args:
+        obj: Object with Xarray specifications (e.g., dataclass instance).
+
+    Returns:
+        Xarray DataArray created from the object.
+        If the object has a factory, it is used to create the DataArray.
+
+    Raises:
+        TypeError: Raised if a coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
     return to_dataarray(to_specframe(obj))
 
 
@@ -120,7 +193,23 @@ def asdataset(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlapp
 @overload
 def asdataset(obj: Any, /) -> xr.Dataset: ...
 def asdataset(obj: Any, /) -> Any:
-    """Convert given Xarray specifications to an Xarray Dataset."""
+    """Convert given object to an Xarray Dataset.
+
+    ``asdataset(DatasetSpecs(*args, **kwargs))`` is equivalent to
+    ``DatasetSpecs.new(*args, **kwargs)``,
+    where ``DatasetSpecs`` is a class that inherits ``AsDataset``.
+
+    Args:
+        obj: Object with Xarray specifications (e.g., dataclass instance).
+
+    Returns:
+        Xarray Dataset created from the object.
+        If the object has a factory, it is used to create the Dataset.
+
+    Raises:
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
     return to_dataset(to_specframe(obj))
 
 
@@ -129,7 +218,23 @@ def asdatatree(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlap
 @overload
 def asdatatree(obj: Any, /) -> xr.DataTree: ...
 def asdatatree(obj: Any, /) -> Any:
-    """Convert given Xarray specifications to an Xarray DataTree."""
+    """Convert given object to an Xarray DataTree.
+
+    ``asdatatree(DataTreeSpecs(*args, **kwargs))`` is equivalent to
+    ``DataTreeSpecs.new(*args, **kwargs)``,
+    where ``DataTreeSpecs`` is a class that inherits ``AsDataTree``.
+
+    Args:
+        obj: Object with Xarray specifications (e.g., dataclass instance).
+
+    Returns:
+        Xarray DataTree created from the object.
+        If the object has a factory, it is used to create the DataTree.
+
+    Raises:
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
     return to_datatree(to_specframe(obj))
 
 
@@ -140,7 +245,15 @@ def attrs(mapping: Mapping[Hashable, Any], /, **kwargs: Any) -> ts.Spec: ...
 @overload
 def attrs(iterable: Items[Hashable, Any], /, **kwargs: Any) -> ts.Spec: ...
 def attrs(*args: Any, **kwargs: Any) -> ts.Spec:
-    """Returns a type specification for Xarray attributes."""
+    """Return a type specification for Xarray attributes.
+
+    Args:
+        *args: Mapping or iterable of key-value pairs of the attributes.
+        **kwargs: Attributes as keyword arguments.
+
+    Returns:
+        Type specification for the attributes of a data variable or coordinate.
+    """
     return ts.Spec(xarrayspecs_attrs=ReadonlyDict(*args, **kwargs))
 
 
@@ -151,7 +264,17 @@ def dims(iterable: Iterable[Hashable], /) -> ts.Spec: ...
 @overload
 def dims(*hashable: Hashable) -> ts.Spec: ...
 def dims(*args: Any) -> ts.Spec:
-    """Returns a type specification for Xarray dimensions."""
+    """Return a type specification for Xarray dimensions.
+
+    Args:
+        *args: Dimensions (e.g., ``dims("x", "y")``)
+            or a single iterable of them (e.g., ``dims(("x", "y"))``).
+            A single string is a dimension, not an iterable of characters.
+            No arguments mean no dimensions (i.e., scalar).
+
+    Returns:
+        Type specification for the dimensions of a data variable or coordinate.
+    """
     if len(args) == 1:
         return ts.Spec(xarrayspecs_dims=args[0])
     else:
@@ -159,7 +282,15 @@ def dims(*args: Any) -> ts.Spec:
 
 
 def dtype(dtype: Any | None = None, /) -> ts.Spec:
-    """Returns a type specification for Xarray data type."""
+    """Return a type specification for Xarray data type.
+
+    Args:
+        dtype: Data type that data is converted to.
+            If it is ``None`` or ``Any``, the data is not converted.
+
+    Returns:
+        Type specification for the data type of a data variable or coordinate.
+    """
     return ts.Spec(xarrayspecs_dtype=dtype)
 
 
@@ -170,20 +301,61 @@ def encoding(mapping: Mapping[Hashable, Any], /, **kwargs: Any) -> ts.Spec: ...
 @overload
 def encoding(iterable: Items[Hashable, Any], /, **kwargs: Any) -> ts.Spec: ...
 def encoding(*args: Any, **kwargs: Any) -> ts.Spec:
-    """Returns a type specification for Xarray encoding."""
+    """Return a type specification for Xarray encoding.
+
+    Args:
+        *args: Mapping or iterable of key-value pairs of the encoding.
+        **kwargs: Encoding as keyword arguments.
+
+    Returns:
+        Type specification for the encoding of a data variable or coordinate.
+    """
     return ts.Spec(xarrayspecs_encoding=ReadonlyDict(*args, **kwargs))
 
 
 def name(name: Hashable | None = None, /) -> ts.Spec:
-    """Returns a type specification for Xarray name."""
+    """Return a type specification for Xarray name.
+
+    Args:
+        name: Name of a data variable, coordinate, or attribute.
+            If it is ``None``, the name of the annotation is used.
+
+    Returns:
+        Type specification for the name.
+    """
     return ts.Spec(xarrayspecs_name=name)
 
 
 def node(node: str | None = None, /) -> ts.Spec:
-    """Returns a type specification for Xarray node."""
+    """Return a type specification for Xarray node.
+
+    Args:
+        node: Path of the node in an Xarray DataTree (e.g., ``"/child"``).
+            If it is ``None``, the data is not included in any node.
+
+    Returns:
+        Type specification for the node.
+    """
     return ts.Spec(xarrayspecs_node=node)
 
 
 def use(use: Use | None = None, /) -> ts.Spec:
-    """Returns a type specification for Xarray use."""
+    """Return a type specification for Xarray use.
+
+    Args:
+        use: How data is used in an Xarray object. One of the following:
+
+            - ``"attr"``: Single attribute.
+            - ``"attrs"``: Mapping of names to attributes.
+            - ``"coord"``: Single coordinate.
+            - ``"coords"``: Mapping of names to coordinates.
+            - ``"data"``: Single data variable.
+            - ``"data_vars"``: Mapping of names to data variables.
+            - ``"encoding"``: Encoding of the Xarray object.
+            - ``"factory"``: Function (or class) to create the Xarray object.
+            - ``"name"``: Name of the Xarray object (not used for Dataset).
+
+    Returns:
+        Type specification for the use.
+    """
     return ts.Spec(xarrayspecs_use=use)

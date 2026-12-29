@@ -1,3 +1,5 @@
+"""Xarray specifications via type hints."""
+
 __all__ = [
     "ArrayLike",
     "AsDataArray",
