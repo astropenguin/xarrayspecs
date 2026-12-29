@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
+import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
@@ -169,6 +170,14 @@ class WithEncoding(xs.AsDataTree):
     encoding: Annotated[xs.Encoding[Any], xs.node("/")]
 
 
+@dataclass
+class WithoutUse(xs.AsDataTree):
+    """DataTree specifications with a field without use."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    other: Annotated[Any, xs.node("/")]
+
+
 def test_asdatatree() -> None:
     np.random.seed(0)
     dt_0 = Weathers0.new(
@@ -265,6 +274,13 @@ def test_asdatatree_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
     assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
     assert WithEncoding.new(temp, None).encoding == {}
+
+
+@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
+def test_asdatatree_without_use(other: Any) -> None:
+    temp = np.array([0.0, 1.0])
+    expected = xr.DataTree(xr.Dataset({"temp": ("lat", temp)}))
+    xr.testing.assert_identical(WithoutUse.new(temp, other), expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
