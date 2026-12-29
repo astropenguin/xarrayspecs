@@ -112,8 +112,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Args:
         specs: Specification DataFrame created by ``to_specframe``.
-            Rows with the same node are converted to a Dataset by ``to_dataset``,
-            or to the given Dataset or DataTree by ``to_node``.
+            Rows with the same node are converted to the node by ``to_node``.
             Rows without a node are not included in any node.
 
     Returns:
@@ -128,18 +127,11 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     """
     DataTree = find_last(specs, Use.FACTORY, default=xr.DataTree)
     nodes: dict[str, xr.Dataset | xr.DataTree] = {}
-    is_node = specs["xarrayspecs_use"] == Use.NODE
 
-    if (no_path := is_node & specs["xarrayspecs_node"].isna()).any():
-        raise ValueError(
-            f"Path of the node is not specified for {list(specs.index[no_path])}."
-        )
-
-    for path, group in specs.groupby("xarrayspecs_node"):
-        if is_node[group.index].any():
-            nodes[path] = to_node(group)  # type: ignore
-        else:
-            nodes[path] = to_dataset(group)  # type: ignore
+    # rows without a node are also passed to to_node to be checked
+    for path, group in specs.groupby("xarrayspecs_node", dropna=False):
+        if (node := to_node(group)) is not None:
+            nodes[path] = node  # type: ignore
 
     dt = DataTree.from_dict(nodes)
     dt.encoding.update(find_last(specs, Use.ENCODING) or {})
@@ -147,26 +139,43 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     return dt
 
 
-def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
-    """Convert given specification DataFrame to the Dataset or DataTree in it.
+def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree | None:
+    """Convert given specification DataFrame to a node of an Xarray DataTree.
 
     Args:
-        specs: Specification DataFrame whose rows have the same node.
-            At least one of them must have data to be used as the node.
+        specs: Specification DataFrame whose rows have the same node
+            (or whose rows all have no node).
 
     Returns:
-        Shallow copy of the Dataset or DataTree.
+        Shallow copy of the Dataset or DataTree if it is given as the node.
+        Xarray Dataset created by ``to_dataset`` otherwise.
+        ``None`` if the rows have no node.
 
     Raises:
-        TypeError: Raised if the data is not a Dataset or DataTree.
-        ValueError: Raised if the data is not the only definition of the node,
-            or if any of its dims, dtype, attrs, and encoding is specified.
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified,
+            or if data to be used as a node is not a Dataset or DataTree.
+        ValueError: Raised if data to be used as a node has no path of the node,
+            has other specifications, or is not the only definition of the node.
     """
-    # rows without use or with use of name do not define the node
+    path = specs["xarrayspecs_node"].iloc[0]
     uses = specs["xarrayspecs_use"]
+    is_node = uses == Use.NODE
+
+    if pd.isna(path):
+        if is_node.any():
+            raise ValueError(
+                f"Path of the node is not specified for {list(specs.index[is_node])}."
+            )
+
+        return None
+
+    if not is_node.any():
+        return to_dataset(specs)
+
+    # rows without use or with use of name do not define the node
     specs = specs[uses.notna() & (uses != Use.NAME)]
     spec = cast(Any, next(specs.itertuples()))
-    path = spec.xarrayspecs_node
 
     if len(specs) > 1:
         raise ValueError(f"Node {path!r} is defined more than once.")
