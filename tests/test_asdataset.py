@@ -198,6 +198,16 @@ class WithEncoding(xs.AsDataset):
     encoding: xs.Encoding[Any]
 
 
+@dataclass
+class WithoutUse(xs.AsDataset):
+    """Dataset specifications with fields without use."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    other_0: Any
+    other_1: Annotated[Any, xs.use()]
+    other_2: Annotated[Any, xs.use(None)]
+
+
 def test_asdataset() -> None:
     np.random.seed(0)
     ds_0 = Weather0.new(
@@ -308,6 +318,13 @@ def test_asdataset_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
     assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
     assert WithEncoding.new(temp, None).encoding == {}
+
+
+@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
+def test_asdataset_without_use(other: Any) -> None:
+    temp = np.array([0.0, 1.0])
+    expected = xr.Dataset({"temp": ("lat", temp)})
+    xr.testing.assert_identical(WithoutUse.new(temp, other, other, other), expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
