@@ -189,13 +189,6 @@ class WithNodeOnly(xs.AsDataTree):
 
 
 @dataclass
-class WithoutPath(xs.AsDataTree):
-    """DataTree specifications with a node whose path is not specified."""
-
-    node: Annotated[Any, xs.use("node")]
-
-
-@dataclass
 class WithoutUse(xs.AsDataTree):
     """DataTree specifications with fields without use."""
 
@@ -355,11 +348,6 @@ def test_asdatatree_with_specified_node(spec: Any) -> None:
 
     with pytest.raises(ValueError, match="cannot be specified"):
         Specified.new(xr.Dataset())
-
-
-def test_asdatatree_with_node_without_path() -> None:
-    with pytest.raises(ValueError, match="Path of the node is not specified"):
-        WithoutPath.new(xr.Dataset())
 
 
 @pytest.mark.parametrize("node", [None, 0, {}, xr.DataArray(0)])

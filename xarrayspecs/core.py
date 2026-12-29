@@ -236,8 +236,8 @@ def asdatatree(obj: Any, /) -> Any:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified,
             or if data to be used as a node is not a Dataset or DataTree.
-        ValueError: Raised if data to be used as a node has no path of the node,
-            has other specifications, or is not the only definition of the node.
+        ValueError: Raised if data to be used as a node has other specifications,
+            or is not the only definition of the node.
     """
     return to_datatree(to_specframe(obj))
 
@@ -360,7 +360,7 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"name"``: Name of the Xarray object (not used for Dataset).
             - ``"node"``: Dataset or DataTree as a node of DataTree
               (only used for DataTree). It must be the only definition
-              of the node, whose path must be specified by ``node``.
+              of the node, whose path is specified by ``node``.
 
             If it is ``None``, the data is ignored.
 
