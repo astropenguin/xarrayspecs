@@ -146,7 +146,7 @@ def find(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
-    format: Callable[[Any, Any], T] = lambda data, spec: data,
+    converter: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
 ) -> dict[Hashable, T]:
     """Find data with given Xarray use(s) in given specification DataFrame.
@@ -156,7 +156,7 @@ def find(
         use_scalar: Xarray use of rows that have single data.
         use_mapping: Xarray use of rows that have a mapping of names to data.
             Rows whose mapping is ``None`` are ignored.
-        format: Function that takes data and the specification row
+        converter: Function that takes data and the specification row
             and returns converted data. By default, the data is returned as is.
 
     Returns:
@@ -167,10 +167,10 @@ def find(
 
     for spec in cast(Iterable[Any], specs.itertuples()):
         if (use := spec.xarrayspecs_use) == use_scalar:
-            items[spec.xarrayspecs_name] = format(spec.data, spec)
+            items[spec.xarrayspecs_name] = converter(spec.data, spec)
         elif use == use_mapping and spec.data is not None:
             for name, data in spec.data.items():
-                items[name] = format(data, spec)
+                items[name] = converter(data, spec)
 
     return items
 
