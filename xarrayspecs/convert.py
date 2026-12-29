@@ -49,8 +49,11 @@ class Use(str, Enum):
     NAME = "name"
     """Name of the Xarray object (not used for Dataset)."""
 
-    NEVER = "never"
-    """Placeholder that matches no data (internal use)."""
+    NEVER = "__never__"
+    """Placeholder that matches no data (internal use).
+
+    The value is not a plain word, so that users do not specify it by accident.
+    """
 
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
