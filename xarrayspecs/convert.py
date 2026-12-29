@@ -48,7 +48,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 
     da = DataArray(
         data,
-        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()},
+        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()} or None,
         dims,
         name,
         attrs,
