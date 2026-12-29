@@ -35,7 +35,7 @@ class Use(str, Enum):
     """Mapping of names to coordinates."""
 
     DATA = "data"
-    """Single data variable (or Dataset or DataTree as a node of DataTree)."""
+    """Single data variable."""
 
     DATA_VARS = "data_vars"
     """Mapping of names to data variables."""
@@ -48,6 +48,9 @@ class Use(str, Enum):
 
     NAME = "name"
     """Name of the Xarray object (not used for Dataset)."""
+
+    NODE = "node"
+    """Dataset or DataTree as a node of DataTree (only used for DataTree)."""
 
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
@@ -109,24 +112,34 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Args:
         specs: Specification DataFrame created by ``to_specframe``.
-            Rows with the same node are converted to the node by ``to_node``.
+            Rows with the same node are converted to a Dataset by ``to_dataset``,
+            or to the given Dataset or DataTree by ``to_node``.
             Rows without a node are not included in any node.
 
     Returns:
         Xarray DataTree created from the specification DataFrame.
 
     Raises:
-        TypeError: Raised if a data variable or coordinate is given as a DataArray,
-            or a node is given as a Dataset or DataTree,
-            although any of its dims, attrs, and encoding is specified.
-        ValueError: Raised if a node is given as a Dataset or DataTree
-            although other specifications are given to the node.
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified,
+            or if data to be used as a node is not a Dataset or DataTree.
+        ValueError: Raised if data to be used as a node has no path of the node,
+            has other specifications, or is not the only definition of the node.
     """
     DataTree = find_last(specs, Use.FACTORY, default=xr.DataTree)
     nodes: dict[str, xr.Dataset | xr.DataTree] = {}
+    is_node = specs["xarrayspecs_use"] == Use.NODE
 
-    for name, group in specs.groupby("xarrayspecs_node"):
-        nodes[name] = to_node(group)  # type: ignore
+    if (no_path := is_node & specs["xarrayspecs_node"].isna()).any():
+        raise ValueError(
+            f"Path of the node is not specified for {list(specs.index[no_path])}."
+        )
+
+    for path, group in specs.groupby("xarrayspecs_node"):
+        if is_node[group.index].any():
+            nodes[path] = to_node(group)  # type: ignore
+        else:
+            nodes[path] = to_dataset(group)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
     dt.encoding.update(find_last(specs, Use.ENCODING) or {})
@@ -135,37 +148,47 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
 
 def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
-    """Convert given specification DataFrame to a node of an Xarray DataTree.
+    """Convert given specification DataFrame to the Dataset or DataTree in it.
 
     Args:
         specs: Specification DataFrame whose rows have the same node.
+            At least one of them must have data to be used as the node.
 
     Returns:
-        Shallow copy of the Dataset or DataTree if it is given as single data.
-        Xarray Dataset created from the specification DataFrame otherwise.
+        Shallow copy of the Dataset or DataTree.
 
     Raises:
-        TypeError: Raised if the Dataset or DataTree is given
-            although any of its dims, attrs, and encoding is specified.
-        ValueError: Raised if the Dataset or DataTree is given
-            although other specifications are given to the node.
+        TypeError: Raised if the data is not a Dataset or DataTree.
+        ValueError: Raised if the data is not the only definition of the node,
+            or if any of its dims, dtype, attrs, and encoding is specified.
     """
-    for data in find(specs, Use.DATA, None, to_var_like).values():
-        if isinstance(data, (xr.Dataset, xr.DataTree)):
-            break
-    else:
-        return to_dataset(specs)
+    # rows without use or with use of name do not define the node
+    uses = specs["xarrayspecs_use"]
+    specs = specs[uses.notna() & (uses != Use.NAME)]
+    spec = cast(Any, next(specs.itertuples()))
+    path = spec.xarrayspecs_node
 
-    # name is not used for nodes
-    uses = specs["xarrayspecs_use"].dropna()
+    if len(specs) > 1:
+        raise ValueError(f"Node {path!r} is defined more than once.")
 
-    if (uses != Use.NAME).sum() > 1:
+    if not (
+        spec.xarrayspecs_dims is None
+        and spec.xarrayspecs_dtype is None
+        and spec.xarrayspecs_attrs is None
+        and spec.xarrayspecs_encoding is None
+    ):
         raise ValueError(
-            "Using a Dataset or DataTree object as a node is ambiguous "
-            "if other specifications are given to the same node."
+            "Dims, dtype, attrs, and encoding cannot be specified "
+            f"for data to be used as node {path!r}."
         )
 
-    return data.copy()
+    if not isinstance(spec.data, (xr.Dataset, xr.DataTree)):
+        raise TypeError(
+            f"Data to be used as node {path!r} must be a Dataset or DataTree "
+            f"(got {type(spec.data).__name__})."
+        )
+
+    return spec.data.copy()
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
