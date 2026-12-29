@@ -67,7 +67,7 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
 
     ds = Dataset(
         {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()},
-        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()},
+        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()} or None,
     )
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
