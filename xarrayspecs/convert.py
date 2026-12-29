@@ -37,7 +37,7 @@ class Use(str, Enum):
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray."""
-    DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
+    DataArray = find_last(specs, Use.FACTORY, xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
@@ -48,34 +48,34 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}))
-    da.name = last(find(specs, Use.NAME).values(), da.name)
+    da.encoding.update(find_last(specs, Use.ENCODING, encoding) or {})
+    da.name = find_last(specs, Use.NAME, da.name)
     return da
 
 
 def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     """Convert given specification DataFrame to an Xarray Dataset."""
-    Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
+    Dataset = find_last(specs, Use.FACTORY, xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_like)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
+    ds.encoding.update(find_last(specs, Use.ENCODING, None) or {})
     return ds
 
 
 def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     """Convert given specification DataFrame to an Xarray DataTree."""
-    DataTree = last(find(specs, Use.FACTORY).values(), xr.DataTree)
+    DataTree = find_last(specs, Use.FACTORY, xr.DataTree)
     nodes: dict[str, xr.Dataset] = {}
 
     for name, group in specs.groupby("xarrayspecs_node"):
         nodes[name] = to_dataset(group)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
-    dt.name = last(find(specs, Use.NAME).values(), dt.name)
+    dt.encoding.update(find_last(specs, Use.ENCODING, None) or {})
+    dt.name = find_last(specs, Use.NAME, dt.name)
     return dt
 
 
@@ -120,6 +120,11 @@ def find(
                 items[name] = format(data, spec)
 
     return items
+
+
+def find_last(specs: pd.DataFrame, use: Use, default: Any, /) -> Any:
+    """Find the last item in given specification DataFrame or the default value."""
+    return last(find(specs, use).values(), default)
 
 
 def last(obj: Reversible[T], default: T, /) -> T:
