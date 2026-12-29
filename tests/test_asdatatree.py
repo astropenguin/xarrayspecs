@@ -174,23 +174,25 @@ class WithEncoding(xs.AsDataTree):
 class WithNodes(xs.AsDataTree):
     """DataTree specifications with Dataset or DataTree as nodes."""
 
-    node_0: Annotated[Any, xs.use("data"), xs.node("/")]
-    node_1: Annotated[Any, xs.use("data"), xs.node("/1")]
+    node_0: Annotated[xr.Dataset, xs.use("node"), xs.node("/")]
+    node_1: Annotated[xr.Dataset | xr.DataTree, xs.use("node"), xs.node("/1")]
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/2")]
+    name: Annotated[str, xs.use("name"), xs.node("/")] = "weathers"
+    other: Annotated[Any, xs.node("/")] = None
 
 
 @dataclass
-class WithSpecifiedNode(xs.AsDataTree):
-    """DataTree specifications with dims of a node."""
+class WithNodeOnly(xs.AsDataTree):
+    """DataTree specifications with a Dataset or DataTree as a node."""
 
-    node: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    node: Annotated[Any, xs.use("node"), xs.node("/a")]
 
 
 @dataclass
-class WithNodeAndCoord(xs.AsDataTree):
-    """DataTree specifications with a node and its coordinate."""
+class WithoutPath(xs.AsDataTree):
+    """DataTree specifications with a node whose path is not specified."""
 
-    node: Annotated[Any, xs.use("data"), xs.node("/")]
-    lat: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.node("/")]
+    node: Annotated[Any, xs.use("node")]
 
 
 @dataclass
@@ -308,8 +310,10 @@ def test_asdatatree_with_dataset() -> None:
         {"date": "2026-03-01"},
     )
     ds.encoding = {"a": 0}
-    dt = WithNodes.new(ds, ds)
-    xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/": ds, "/1": ds}))
+    dt = WithNodes.new(ds, ds, np.array([0.0, 1.0]))
+    ds_2 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+    expected = xr.DataTree.from_dict({"/": ds, "/1": ds, "/2": ds_2}, name="weathers")
+    xr.testing.assert_identical(dt, expected)
     assert dt["/1"].encoding == {"a": 0}
     dt["/1"].attrs["date"] = "2026-03-02"
     dt["/1"].encoding["a"] = 1
@@ -319,19 +323,49 @@ def test_asdatatree_with_dataset() -> None:
 
 def test_asdatatree_with_datatree() -> None:
     ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
-    dt = xr.DataTree.from_dict({"/": ds, "/2": ds})
-    expected = xr.DataTree.from_dict({"/": ds, "/1": dt})
-    xr.testing.assert_identical(WithNodes.new(ds, dt), expected)
+    dt = xr.DataTree.from_dict({"/": ds, "/b": ds})
+    expected = xr.DataTree.from_dict({"/a": ds, "/a/b": ds})
+    xr.testing.assert_identical(WithNodeOnly.new(dt), expected)
+    assert dt.parent is None
 
 
-def test_asdatatree_with_ambiguous_dataset() -> None:
-    ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+@pytest.mark.parametrize(
+    "use",
+    ["attr", "attrs", "coord", "coords", "data", "data_vars"]
+    + ["encoding", "factory", "node"],
+)
+def test_asdatatree_with_duplicated_node(use: Any) -> None:
+    @dataclass
+    class Duplicated(xs.AsDataTree):
+        node: Annotated[Any, xs.use("node"), xs.node("/a")]
+        other: Annotated[Any, xs.use(use), xs.node("/a")]
 
-    with pytest.raises(TypeError):
-        WithSpecifiedNode.new(ds)
+    with pytest.raises(ValueError, match="'/a' is defined more than once"):
+        Duplicated.new(xr.Dataset(), None)
 
-    with pytest.raises(ValueError, match="ambiguous"):
-        WithNodeAndCoord.new(ds, np.array([0, 1]))
+
+@pytest.mark.parametrize(
+    "spec",
+    [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(a=0), xs.encoding(a=0)],
+)
+def test_asdatatree_with_specified_node(spec: Any) -> None:
+    @dataclass
+    class Specified(xs.AsDataTree):
+        node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
+
+    with pytest.raises(ValueError, match="cannot be specified"):
+        Specified.new(xr.Dataset())
+
+
+def test_asdatatree_with_node_without_path() -> None:
+    with pytest.raises(ValueError, match="Path of the node is not specified"):
+        WithoutPath.new(xr.Dataset())
+
+
+@pytest.mark.parametrize("node", [None, 0, {}, xr.DataArray(0)])
+def test_asdatatree_with_wrong_node(node: Any) -> None:
+    with pytest.raises(TypeError, match="must be a Dataset or DataTree"):
+        WithNodeOnly.new(node)
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
