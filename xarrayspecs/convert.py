@@ -66,7 +66,7 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
     ds = Dataset(
-        {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()},
+        {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()} or None,
         {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()} or None,
     )
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
