@@ -190,6 +190,14 @@ class SpecifiedCoord(xs.AsDataset):
     lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
 
 
+@dataclass
+class WithEncoding(xs.AsDataset):
+    """Dataset specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    encoding: xs.Encoding[Any]
+
+
 def test_asdataset() -> None:
     np.random.seed(0)
     ds_0 = Weather0.new(
@@ -294,6 +302,12 @@ def test_asdataset_with_unspecified_data(temp: Any) -> None:
 def test_asdataset_with_ambiguous_dataarray(spec: Any) -> None:
     with pytest.raises(TypeError, match="ambiguous"):
         spec.new(xr.DataArray([0.0, 1.0], dims="lat"))
+
+
+def test_asdataset_with_encoding() -> None:
+    temp = np.array([0.0, 1.0])
+    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WithEncoding.new(temp, None).encoding == {}
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

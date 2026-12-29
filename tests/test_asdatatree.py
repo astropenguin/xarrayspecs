@@ -161,6 +161,14 @@ class Unspecified(xs.AsDataTree):
     lat: Annotated[Any, xs.use("coord"), xs.node("/0")]
 
 
+@dataclass
+class WithEncoding(xs.AsDataTree):
+    """DataTree specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    encoding: Annotated[xs.Encoding[Any], xs.node("/")]
+
+
 def test_asdatatree() -> None:
     np.random.seed(0)
     dt_0 = Weathers0.new(
@@ -251,6 +259,12 @@ def test_asdatatree_with_dataarray() -> None:
     dt = Unspecified.new(temp, lat)
     ds = xr.Dataset({"temp": temp}, {"lat": lat})
     xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
+
+
+def test_asdatatree_with_encoding() -> None:
+    temp = np.array([0.0, 1.0])
+    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WithEncoding.new(temp, None).encoding == {}
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
