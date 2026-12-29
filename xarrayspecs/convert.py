@@ -49,12 +49,6 @@ class Use(str, Enum):
     NAME = "name"
     """Name of the Xarray object (not used for Dataset)."""
 
-    NEVER = "__never__"
-    """Placeholder that matches no data (internal use).
-
-    The value is not a plain word, so that users do not specify it by accident.
-    """
-
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray.
@@ -172,17 +166,19 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
 def find(
     specs: pd.DataFrame,
     use_scalar: Use,
-    use_mapping: Use = Use.NEVER,
+    use_mapping: Use | None = None,
     converter: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
 ) -> dict[Hashable, T]:
     """Find data with given Xarray use(s) in given specification DataFrame.
 
+    Rows without Xarray use (i.e., ``None``) are ignored.
+
     Args:
         specs: Specification DataFrame to search.
         use_scalar: Xarray use of rows that have single data.
         use_mapping: Xarray use of rows that have a mapping of names to data.
-            By default, no such rows are searched for.
+            If it is ``None``, no such rows are searched for.
             Rows whose mapping is ``None`` are ignored.
         converter: Function that takes data and the specification row
             and returns converted data. By default, the data is returned as is.
@@ -194,7 +190,10 @@ def find(
     items: dict[Hashable, T] = {}
 
     for spec in cast(Iterable[Any], specs.itertuples()):
-        if (use := spec.xarrayspecs_use) == use_scalar:
+        if (use := spec.xarrayspecs_use) is None:
+            continue
+
+        if use == use_scalar:
             items[spec.xarrayspecs_name] = converter(spec.data, spec)
         elif use == use_mapping and spec.data is not None:
             for name, data in spec.data.items():
@@ -206,7 +205,7 @@ def find(
 def find_last(
     specs: pd.DataFrame,
     use_scalar: Use,
-    use_mapping: Use = Use.NEVER,
+    use_mapping: Use | None = None,
     converter: Callable[[Any, Any], Any] = lambda data, spec: data,
     /,
     *,
