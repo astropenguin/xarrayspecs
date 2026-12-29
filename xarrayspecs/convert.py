@@ -38,8 +38,8 @@ class Use(str, Enum):
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray."""
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, variable)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, variable)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_def)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
     name, (dims, data, attrs, encoding) = last(
         data_vars.items(),
@@ -56,8 +56,8 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     """Convert given specification DataFrame to an Xarray Dataset."""
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, variable)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, variable)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_def)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
     ds = Dataset(
         {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()},
@@ -136,12 +136,8 @@ def last(obj: Reversible[T], default: T, /) -> T:
     return next(reversed(obj), default)
 
 
-def variable(
-    data: Any,
-    spec: Any,
-    /,
-) -> VarDef:
-    """Format given data with given specification row to an Xarray variable."""
+def to_var_def(data: Any, spec: Any, /) -> VarDef:
+    """Convert given data and specification row to an Xarray variable definition."""
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)
