@@ -1,3 +1,5 @@
+"""Conversion of objects with Xarray specifications to Xarray objects."""
+
 __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 
 # standard library
@@ -18,15 +20,34 @@ T = TypeVar("T")
 
 
 class Use(str, Enum):
+    """Xarray uses, which define how data is used in an Xarray object."""
+
     ATTR = "attr"
+    """Single attribute."""
+
     ATTRS = "attrs"
+    """Mapping of names to attributes."""
+
     COORD = "coord"
+    """Single coordinate."""
+
     COORDS = "coords"
+    """Mapping of names to coordinates."""
+
     DATA = "data"
+    """Single data variable."""
+
     DATA_VARS = "data_vars"
+    """Mapping of names to data variables."""
+
     ENCODING = "encoding"
+    """Encoding of the Xarray object."""
+
     FACTORY = "factory"
+    """Function (or class) to create the Xarray object."""
+
     NAME = "name"
+    """Name of the Xarray object (not used for Dataset)."""
 
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
