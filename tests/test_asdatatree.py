@@ -172,10 +172,12 @@ class WithEncoding(xs.AsDataTree):
 
 @dataclass
 class WithoutUse(xs.AsDataTree):
-    """DataTree specifications with a field without use."""
+    """DataTree specifications with fields without use."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
-    other: Annotated[Any, xs.node("/")]
+    other_0: Annotated[Any, xs.node("/")]
+    other_1: Annotated[Any, xs.use(), xs.node("/")]
+    other_2: Annotated[Any, xs.use(None), xs.node("/")]
 
 
 def test_asdatatree() -> None:
@@ -280,7 +282,7 @@ def test_asdatatree_with_encoding() -> None:
 def test_asdatatree_without_use(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.DataTree(xr.Dataset({"temp": ("lat", temp)}))
-    xr.testing.assert_identical(WithoutUse.new(temp, other), expected)
+    xr.testing.assert_identical(WithoutUse.new(temp, other, other, other), expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

@@ -200,10 +200,12 @@ class WithEncoding(xs.AsDataset):
 
 @dataclass
 class WithoutUse(xs.AsDataset):
-    """Dataset specifications with a field without use."""
+    """Dataset specifications with fields without use."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
-    other: Any
+    other_0: Any
+    other_1: Annotated[Any, xs.use()]
+    other_2: Annotated[Any, xs.use(None)]
 
 
 def test_asdataset() -> None:
@@ -322,7 +324,7 @@ def test_asdataset_with_encoding() -> None:
 def test_asdataset_without_use(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.Dataset({"temp": ("lat", temp)})
-    xr.testing.assert_identical(WithoutUse.new(temp, other), expected)
+    xr.testing.assert_identical(WithoutUse.new(temp, other, other, other), expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
