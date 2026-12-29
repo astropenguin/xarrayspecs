@@ -125,6 +125,13 @@ class Temp4(BaseModel, xs.AsDataArray):
 
 
 @dataclass
+class WithoutCoord(xs.AsDataArray):
+    """DataArray specifications without coordinates."""
+
+    temp: Annotated[Any, xs.use("data")]
+
+
+@dataclass
 class UnspecifiedCoord(xs.AsDataArray):
     """DataArray specifications without dims, attrs, and encoding of a coordinate."""
 
@@ -192,6 +199,25 @@ def test_asdataarray_without_factory() -> None:
     assert_type(da_4, xr.DataArray)
     assert type(da_3) is xr.DataArray
     assert type(da_4) is xr.DataArray
+
+
+def test_asdataarray_with_dataarray() -> None:
+    temp = xr.DataArray(
+        [0.0, 1.0],
+        dims="lat",
+        coords={"lat": [0, 1]},
+        attrs={"units": "K"},
+    )
+    da = WithoutCoord.new(temp)
+    xr.testing.assert_identical(da, temp.rename("temp"))
+
+
+def test_asdataarray_with_dataarray_and_coord() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat", coords={"lat": [0, 1], "lon": 2})
+    da = UnspecifiedCoord.new(temp, np.array([3, 4]))
+    xr.testing.assert_identical(
+        da, xr.DataArray([0.0, 1.0], {"lat": [3, 4]}, "lat", "temp")
+    )
 
 
 @pytest.mark.parametrize(
