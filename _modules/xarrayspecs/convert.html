@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>xarrayspecs.convert &#8212; Xarrayspecs 0.11.1 documentation</title>
+    <title>xarrayspecs.convert &#8212; Xarrayspecs 0.11.2 documentation</title>
   
   
   
@@ -36,14 +36,14 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=57cbeb03"></script>
+    <script src="../../_static/documentation_options.js?v=60336169"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/xarrayspecs/convert';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.11.1" />
+  <meta name="docsearch:version" content="0.11.2" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -428,20 +428,33 @@
 <div class="viewcode-block" id="to_dataarray">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.convert.html#xarrayspecs.convert.to_dataarray">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">to_dataarray</span><span class="p">(</span><span class="n">specs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray DataArray."""</span>
-    <span class="n">DataArray</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span>
-    <span class="n">coords</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORD</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORDS</span><span class="p">,</span> <span class="n">variable</span><span class="p">)</span>
-    <span class="n">data_vars</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA_VARS</span><span class="p">,</span> <span class="n">variable</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray DataArray.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        specs: Specification DataFrame created by ``to_specframe``.</span>
+<span class="sd">            If it has multiple data variables, only the last one is used.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray DataArray created from the specification DataFrame.</span>
+<span class="sd">        If no coordinates are specified, those of the data are used, if any.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
+    <span class="n">DataArray</span> <span class="o">=</span> <span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORD</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORDS</span><span class="p">,</span> <span class="n">to_var_like</span><span class="p">)</span>
+    <span class="n">data_vars</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA_VARS</span><span class="p">,</span> <span class="n">to_var_def</span><span class="p">)</span>
 
     <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">dims</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">encoding</span><span class="p">)</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span>
         <span class="n">data_vars</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span>
         <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)),</span>
     <span class="p">)</span>
 
-    <span class="n">da</span> <span class="o">=</span> <span class="n">DataArray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">coords</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">attrs</span><span class="p">)</span>
+    <span class="n">da</span> <span class="o">=</span> <span class="n">DataArray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">coords</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">attrs</span><span class="p">)</span>
     <span class="n">da</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ATTR</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ATTRS</span><span class="p">))</span>
-    <span class="n">da</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">encoding</span> <span class="ow">or</span> <span class="p">{}))</span>
-    <span class="n">da</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">NAME</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">da</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">da</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">,</span> <span class="n">encoding</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
+    <span class="n">da</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">NAME</span><span class="p">,</span> <span class="n">da</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">da</span></div>
 
 
@@ -449,14 +462,25 @@
 <div class="viewcode-block" id="to_dataset">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.convert.html#xarrayspecs.convert.to_dataset">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">to_dataset</span><span class="p">(</span><span class="n">specs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray Dataset."""</span>
-    <span class="n">Dataset</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span>
-    <span class="n">coords</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORD</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORDS</span><span class="p">,</span> <span class="n">variable</span><span class="p">)</span>
-    <span class="n">data_vars</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA_VARS</span><span class="p">,</span> <span class="n">variable</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray Dataset.</span>
 
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">data_vars</span><span class="p">,</span> <span class="n">coords</span><span class="p">)</span>
+<span class="sd">    Args:</span>
+<span class="sd">        specs: Specification DataFrame created by ``to_specframe``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray Dataset created from the specification DataFrame.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a data variable or coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
+    <span class="n">Dataset</span> <span class="o">=</span> <span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORD</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">COORDS</span><span class="p">,</span> <span class="n">to_var_like</span><span class="p">)</span>
+    <span class="n">data_vars</span> <span class="o">=</span> <span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">DATA_VARS</span><span class="p">,</span> <span class="n">to_var_like</span><span class="p">)</span>
+
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">(</span><span class="n">data_vars</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">coords</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">ds</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ATTR</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ATTRS</span><span class="p">))</span>
-    <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="p">{}))</span>
+    <span class="n">ds</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
     <span class="k">return</span> <span class="n">ds</span></div>
 
 
@@ -464,16 +488,29 @@
 <div class="viewcode-block" id="to_datatree">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.convert.html#xarrayspecs.convert.to_datatree">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">to_datatree</span><span class="p">(</span><span class="n">specs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray DataTree."""</span>
-    <span class="n">DataTree</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Convert given specification DataFrame to an Xarray DataTree.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        specs: Specification DataFrame created by ``to_specframe``.</span>
+<span class="sd">            Rows with the same node are converted to the Xarray Dataset of the node.</span>
+<span class="sd">            Rows without a node are not included in any Dataset.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray DataTree created from the specification DataFrame.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a data variable or coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
+    <span class="n">DataTree</span> <span class="o">=</span> <span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">FACTORY</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="p">)</span>
     <span class="n">nodes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">specs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"xarrayspecs_node"</span><span class="p">):</span>
         <span class="n">nodes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">to_dataset</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
 
     <span class="n">dt</span> <span class="o">=</span> <span class="n">DataTree</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
-    <span class="n">dt</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="p">{}))</span>
-    <span class="n">dt</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">NAME</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">dt</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">dt</span><span class="o">.</span><span class="n">encoding</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">ENCODING</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
+    <span class="n">dt</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">Use</span><span class="o">.</span><span class="n">NAME</span><span class="p">,</span> <span class="n">dt</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">dt</span></div>
 
 
@@ -481,7 +518,16 @@
 <div class="viewcode-block" id="to_specframe">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.convert.html#xarrayspecs.convert.to_specframe">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">to_specframe</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given object to a specification DataFrame for Xarray."""</span>
+<span class="w">    </span><span class="sd">"""Convert given object to a specification DataFrame.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        obj: Object with Xarray specifications (e.g., dataclass instance).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Specification DataFrame, where each row has the data</span>
+<span class="sd">        and Xarray specifications of an annotation in the object.</span>
+<span class="sd">        The name is filled with the index of the row if it is not specified.</span>
+<span class="sd">    """</span>
     <span class="n">specs</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">from_annotated</span><span class="p">(</span>
         <span class="n">obj</span><span class="p">,</span>
         <span class="n">conflict</span><span class="o">=</span><span class="p">{</span>
@@ -508,28 +554,63 @@
     <span class="n">specs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">use_scalar</span><span class="p">:</span> <span class="n">Use</span><span class="p">,</span>
     <span class="n">use_mapping</span><span class="p">:</span> <span class="n">Use</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="nb">format</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">T</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span>
+    <span class="n">converter</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">T</span><span class="p">]</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span>
     <span class="o">/</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">T</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Find items in given specification DataFrame with given Xarray use(s)."""</span>
+<span class="w">    </span><span class="sd">"""Find data with given Xarray use(s) in given specification DataFrame.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        specs: Specification DataFrame to search.</span>
+<span class="sd">        use_scalar: Xarray use of rows that have single data.</span>
+<span class="sd">        use_mapping: Xarray use of rows that have a mapping of names to data.</span>
+<span class="sd">            Rows whose mapping is ``None`` are ignored.</span>
+<span class="sd">        converter: Function that takes data and the specification row</span>
+<span class="sd">            and returns converted data. By default, the data is returned as is.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Dictionary of names to (converted) data.</span>
+<span class="sd">        If a name is duplicated, the last data is used.</span>
+<span class="sd">    """</span>
     <span class="n">items</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">T</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">cast</span><span class="p">(</span><span class="n">Iterable</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">specs</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()):</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">use</span> <span class="o">:=</span> <span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_use</span><span class="p">)</span> <span class="o">==</span> <span class="n">use_scalar</span><span class="p">:</span>
-            <span class="n">items</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">format</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
+            <span class="n">items</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">converter</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">use</span> <span class="o">==</span> <span class="n">use_mapping</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="n">items</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">format</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
+                <span class="n">items</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">converter</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">items</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">find_last</span><span class="p">(</span><span class="n">specs</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">use</span><span class="p">:</span> <span class="n">Use</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Find the last data with given Xarray use in given specification DataFrame.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        specs: Specification DataFrame to search.</span>
+<span class="sd">        use: Xarray use of rows that have single data.</span>
+<span class="sd">        default: Default value for when no data is found.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Last data if found (even if it is ``None``). Default value otherwise.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">last</span><span class="p">(</span><span class="n">find</span><span class="p">(</span><span class="n">specs</span><span class="p">,</span> <span class="n">use</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">default</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">last</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Reversible</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">default</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the last item of given reversible object or the default value."""</span>
+<span class="w">    </span><span class="sd">"""Return the last element of given reversible object.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        obj: Reversible object to get the last element from.</span>
+<span class="sd">        default: Default value for when the object is empty.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Last element if the object is not empty. Default value otherwise.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">obj</span><span class="p">),</span> <span class="n">default</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">variable</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_var_def</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="n">spec</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="o">/</span><span class="p">,</span>
@@ -539,7 +620,17 @@
     <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># attrs</span>
     <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># encoding</span>
 <span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Format given data with given specification row to an Xarray variable."""</span>
+<span class="w">    </span><span class="sd">"""Convert given data and specification row to an Xarray variable definition.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Data of the variable.</span>
+<span class="sd">        spec: Row of the specification DataFrame for the variable.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of dims, data, attrs, and encoding of the variable.</span>
+<span class="sd">        The data is converted to the specified dtype, if any.</span>
+<span class="sd">        Each of dims, attrs, and encoding is ``None`` if it is not specified.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">dims</span> <span class="o">:=</span> <span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_dims</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">is_literal</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span> <span class="ow">or</span> <span class="n">is_scalar</span><span class="p">(</span><span class="n">dims</span><span class="p">):</span>
             <span class="n">dims</span> <span class="o">=</span> <span class="p">(</span><span class="n">dims</span><span class="p">,)</span>
@@ -559,6 +650,29 @@
             <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">dims</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_attrs</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">xarrayspecs_encoding</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_var_like</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert given data and specification row to an Xarray variable-like object.</span>
+
+<span class="sd">    Unlike ``to_var_def``, it lets Xarray infer dims, attrs, and encoding</span>
+<span class="sd">    from the data (e.g., DataArray) if none of them is specified.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        data: Data of the variable.</span>
+<span class="sd">        spec: Row of the specification DataFrame for the variable.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Data of the variable (converted to the specified dtype, if any)</span>
+<span class="sd">        if none of dims, attrs, and encoding is specified.</span>
+<span class="sd">        Xarray variable definition otherwise.</span>
+<span class="sd">    """</span>
+    <span class="n">var_def</span> <span class="o">=</span> <span class="n">dims</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">attrs</span><span class="p">,</span> <span class="n">encoding</span> <span class="o">=</span> <span class="n">to_var_def</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">spec</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">dims</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">attrs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">encoding</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">data</span>
+
+    <span class="k">return</span> <span class="n">var_def</span>
 </pre></div>
 
                 </article>
