@@ -167,12 +167,7 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
     if len(specs) > 1:
         raise ValueError(f"Node {path!r} is defined more than once.")
 
-    if not (
-        spec.xarrayspecs_dims is None
-        and spec.xarrayspecs_dtype is None
-        and spec.xarrayspecs_attrs is None
-        and spec.xarrayspecs_encoding is None
-    ):
+    if not is_unambiguous(spec) or spec.xarrayspecs_dtype is not None:
         raise ValueError(
             "Dims, dtype, attrs, and encoding cannot be specified "
             f"for data to be used as node {path!r}."
@@ -286,6 +281,24 @@ def find_last(
     return last(items.values(), default)
 
 
+def is_unambiguous(spec: Any, /) -> bool:
+    """Check if data can be used as is with given specification row.
+
+    Args:
+        spec: Row of the specification DataFrame for the data.
+
+    Returns:
+        ``True`` if none of dims, attrs, and encoding is specified, which means
+        that they do not conflict with those of the data (e.g., DataArray).
+        ``False`` otherwise. The dtype is not checked.
+    """
+    return (
+        spec.xarrayspecs_dims is None
+        and spec.xarrayspecs_attrs is None
+        and spec.xarrayspecs_encoding is None
+    )
+
+
 def last(obj: Reversible[T], default: T, /) -> T:
     """Return the last element of given reversible object.
 
@@ -356,9 +369,5 @@ def to_var_like(data: Any, spec: Any, /) -> Any:
         if none of dims, attrs, and encoding is specified.
         Xarray variable definition otherwise.
     """
-    var_def = dims, data, attrs, encoding = to_var_def(data, spec)
-
-    if dims is None and attrs is None and encoding is None:
-        return data
-
-    return var_def
+    var_def = to_var_def(data, spec)
+    return var_def[1] if is_unambiguous(spec) else var_def
