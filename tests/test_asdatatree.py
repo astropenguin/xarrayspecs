@@ -171,6 +171,29 @@ class WithEncoding(xs.AsDataTree):
 
 
 @dataclass
+class WithNodes(xs.AsDataTree):
+    """DataTree specifications with Dataset or DataTree as nodes."""
+
+    node_0: Annotated[Any, xs.use("data"), xs.node("/")]
+    node_1: Annotated[Any, xs.use("data"), xs.node("/1")]
+
+
+@dataclass
+class WithSpecifiedNode(xs.AsDataTree):
+    """DataTree specifications with dims of a node."""
+
+    node: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+
+
+@dataclass
+class WithNodeAndCoord(xs.AsDataTree):
+    """DataTree specifications with a node and its coordinate."""
+
+    node: Annotated[Any, xs.use("data"), xs.node("/")]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.node("/")]
+
+
+@dataclass
 class WithoutUse(xs.AsDataTree):
     """DataTree specifications with fields without use."""
 
@@ -276,6 +299,39 @@ def test_asdatatree_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
     assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
     assert WithEncoding.new(temp, None).encoding == {}
+
+
+def test_asdatatree_with_dataset() -> None:
+    ds = xr.Dataset(
+        {"temp": ("lat", [0.0, 1.0], {"units": "K"})},
+        {"lat": [0, 1], "lon": [2, 3, 4]},
+        {"date": "2026-03-01"},
+    )
+    ds.encoding = {"a": 0}
+    dt = WithNodes.new(ds, ds)
+    xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/": ds, "/1": ds}))
+    assert dt["/1"].encoding == {"a": 0}
+    dt["/1"].attrs["date"] = "2026-03-02"
+    dt["/1"].encoding["a"] = 1
+    assert ds.attrs == {"date": "2026-03-01"}
+    assert ds.encoding == {"a": 0}
+
+
+def test_asdatatree_with_datatree() -> None:
+    ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+    dt = xr.DataTree.from_dict({"/": ds, "/2": ds})
+    expected = xr.DataTree.from_dict({"/": ds, "/1": dt})
+    xr.testing.assert_identical(WithNodes.new(ds, dt), expected)
+
+
+def test_asdatatree_with_ambiguous_dataset() -> None:
+    ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+
+    with pytest.raises(TypeError):
+        WithSpecifiedNode.new(ds)
+
+    with pytest.raises(ValueError, match="ambiguous"):
+        WithNodeAndCoord.new(ds, np.array([0, 1]))
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
