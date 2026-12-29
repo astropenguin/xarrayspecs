@@ -85,12 +85,16 @@ class AsDataArray:
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Create an Xarray DataArray from the Xarray specifications.
 
+        ``DataArraySpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdataarray(DataArraySpecs(*args, **kwargs))``,
+        where ``DataArraySpecs`` is a class that inherits this class.
+
         Args:
             *args: Positional arguments to create an instance of the class.
             **kwargs: Keyword arguments to create an instance of the class.
 
         Returns:
-            Xarray DataArray converted from the instance by ``asdataarray``.
+            Xarray DataArray created from the instance.
         """
         return asdataarray(cls(*args, **kwargs))
 
@@ -112,12 +116,16 @@ class AsDataset:
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Create an Xarray Dataset from the Xarray specifications.
 
+        ``DatasetSpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdataset(DatasetSpecs(*args, **kwargs))``,
+        where ``DatasetSpecs`` is a class that inherits this class.
+
         Args:
             *args: Positional arguments to create an instance of the class.
             **kwargs: Keyword arguments to create an instance of the class.
 
         Returns:
-            Xarray Dataset converted from the instance by ``asdataset``.
+            Xarray Dataset created from the instance.
         """
         return asdataset(cls(*args, **kwargs))
 
@@ -141,12 +149,16 @@ class AsDataTree:
     def new(cls: Any, *args: Any, **kwargs: Any) -> Any:
         """Create an Xarray DataTree from the Xarray specifications.
 
+        ``DataTreeSpecs.new(*args, **kwargs)`` is equivalent to
+        ``asdatatree(DataTreeSpecs(*args, **kwargs))``,
+        where ``DataTreeSpecs`` is a class that inherits this class.
+
         Args:
             *args: Positional arguments to create an instance of the class.
             **kwargs: Keyword arguments to create an instance of the class.
 
         Returns:
-            Xarray DataTree converted from the instance by ``asdatatree``.
+            Xarray DataTree created from the instance.
         """
         return asdatatree(cls(*args, **kwargs))
 
@@ -157,6 +169,10 @@ def asdataarray(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverla
 def asdataarray(obj: Any, /) -> xr.DataArray: ...
 def asdataarray(obj: Any, /) -> Any:
     """Convert given object to an Xarray DataArray.
+
+    ``asdataarray(DataArraySpecs(*args, **kwargs))`` is equivalent to
+    ``DataArraySpecs.new(*args, **kwargs)``,
+    where ``DataArraySpecs`` is a class that inherits ``AsDataArray``.
 
     Args:
         obj: Object with Xarray specifications (e.g., dataclass instance).
@@ -179,6 +195,10 @@ def asdataset(obj: Any, /) -> xr.Dataset: ...
 def asdataset(obj: Any, /) -> Any:
     """Convert given object to an Xarray Dataset.
 
+    ``asdataset(DatasetSpecs(*args, **kwargs))`` is equivalent to
+    ``DatasetSpecs.new(*args, **kwargs)``,
+    where ``DatasetSpecs`` is a class that inherits ``AsDataset``.
+
     Args:
         obj: Object with Xarray specifications (e.g., dataclass instance).
 
@@ -199,6 +219,10 @@ def asdatatree(obj: HasFactory[T], /) -> T: ...  # pyright: ignore[reportOverlap
 def asdatatree(obj: Any, /) -> xr.DataTree: ...
 def asdatatree(obj: Any, /) -> Any:
     """Convert given object to an Xarray DataTree.
+
+    ``asdatatree(DataTreeSpecs(*args, **kwargs))`` is equivalent to
+    ``DataTreeSpecs.new(*args, **kwargs)``,
+    where ``DataTreeSpecs`` is a class that inherits ``AsDataTree``.
 
     Args:
         obj: Object with Xarray specifications (e.g., dataclass instance).
