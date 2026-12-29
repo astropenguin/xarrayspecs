@@ -114,6 +114,8 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Returns:
         Xarray DataTree created from the specification DataFrame.
+        Encoding without a node is added to that of the root node,
+        and has priority over it.
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
@@ -121,12 +123,13 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     """
     DataTree = find_last(specs, Use.FACTORY, default=xr.DataTree)
     nodes: dict[str, xr.Dataset] = {}
+    specs_without_node = specs[specs["xarrayspecs_node"].isna()]
 
     for name, group in specs.groupby("xarrayspecs_node"):
         nodes[name] = to_dataset(group)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(find_last(specs, Use.ENCODING) or {})
+    dt.encoding.update(find_last(specs_without_node, Use.ENCODING) or {})
     dt.name = find_last(specs, Use.NAME, default=dt.name)
     return dt
 
