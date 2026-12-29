@@ -46,7 +46,13 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
         (None, (None, None, None, None)),
     )
 
-    da = DataArray(data, coords, dims, name, attrs)
+    da = DataArray(
+        data,
+        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()},
+        dims,
+        name,
+        attrs,
+    )
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}))
     da.name = last(find(specs, Use.NAME).values(), da.name)
