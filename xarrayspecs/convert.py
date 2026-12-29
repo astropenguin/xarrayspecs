@@ -38,7 +38,7 @@ class Use(str, Enum):
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray."""
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, to_var_def)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
     name, (dims, data, attrs, encoding) = last(
@@ -46,13 +46,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
         (None, (None, None, None, None)),
     )
 
-    da = DataArray(
-        data,
-        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()} or None,
-        dims,
-        name,
-        attrs,
-    )
+    da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}))
     da.name = last(find(specs, Use.NAME).values(), da.name)
@@ -62,13 +56,10 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     """Convert given specification DataFrame to an Xarray Dataset."""
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, to_var_def)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_like)
 
-    ds = Dataset(
-        {k: v[1] if is_unambiguous(v) else v for k, v in data_vars.items()} or None,
-        {k: v[1] if is_unambiguous(v) else v for k, v in coords.items()} or None,
-    )
+    ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
     return ds
@@ -131,12 +122,6 @@ def find(
     return items
 
 
-def is_unambiguous(var_def: VarDef, /) -> bool:
-    """Check if given variable definition has data only (no dims, attrs, encoding)."""
-    dims, _, attrs, encoding = var_def
-    return dims is None and attrs is None and encoding is None
-
-
 def last(obj: Reversible[T], default: T, /) -> T:
     """Return the last item of given reversible object or the default value."""
     return next(reversed(obj), default)
@@ -163,3 +148,16 @@ def to_var_def(data: Any, spec: Any, /) -> VarDef:
             data = np.asarray(data, dtype=dtype)
 
     return dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding
+
+
+def to_var_like(data: Any, spec: Any, /) -> Any:
+    """Convert given data and specification row to an Xarray variable-like object.
+
+    Return the data as is if none of dims, attrs, and encoding is specified.
+    """
+    var_def = dims, data, attrs, encoding = to_var_def(data, spec)
+
+    if dims is None and attrs is None and encoding is None:
+        return data
+
+    return var_def
