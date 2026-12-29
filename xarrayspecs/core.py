@@ -349,7 +349,8 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"attrs"``: Mapping of names to attributes.
             - ``"coord"``: Single coordinate.
             - ``"coords"``: Mapping of names to coordinates.
-            - ``"data"``: Single data variable.
+            - ``"data"``: Single data variable. For DataTree, a Dataset or DataTree
+              is also accepted and used as the node specified by ``node``.
             - ``"data_vars"``: Mapping of names to data variables.
             - ``"encoding"``: Encoding of the Xarray object.
             - ``"factory"``: Function (or class) to create the Xarray object.
