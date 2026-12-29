@@ -153,6 +153,22 @@ class Weathers4(BaseModel, xs.AsDataTree):
     date_1: Annotated[Date1, xs.node("/1")]
 
 
+@dataclass
+class Unspecified(xs.AsDataTree):
+    """DataTree specifications without dims, attrs, and encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.node("/0")]
+    lat: Annotated[Any, xs.use("coord"), xs.node("/0")]
+
+
+@dataclass
+class WithEncoding(xs.AsDataTree):
+    """DataTree specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    encoding: Annotated[xs.Encoding[Any], xs.node("/")]
+
+
 def test_asdatatree() -> None:
     np.random.seed(0)
     dt_0 = Weathers0.new(
@@ -235,6 +251,20 @@ def test_asdatatree_without_factory() -> None:
     assert_type(dt_4, xr.DataTree)
     assert type(dt_3) is xr.DataTree
     assert type(dt_4) is xr.DataTree
+
+
+def test_asdatatree_with_dataarray() -> None:
+    lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
+    temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
+    dt = Unspecified.new(temp, lat)
+    ds = xr.Dataset({"temp": temp}, {"lat": lat})
+    xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
+
+
+def test_asdatatree_with_encoding() -> None:
+    temp = np.array([0.0, 1.0])
+    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WithEncoding.new(temp, None).encoding == {}
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

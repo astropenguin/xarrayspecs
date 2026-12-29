@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
+import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
@@ -146,6 +147,57 @@ class Weather4(BaseModel, xs.AsDataset):
     date: xs.Attr[str]
 
 
+@dataclass
+class Unspecified(xs.AsDataset):
+    """Dataset specifications without dims, attrs, and encoding."""
+
+    temp: Annotated[Any, xs.use("data")]
+    lat: Annotated[Any, xs.use("coord")]
+
+
+@dataclass
+class UnspecifiedDtype(xs.AsDataset):
+    """Dataset specifications with dtype only."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dtype(np.float32)]
+
+
+@dataclass
+class SpecifiedDims(xs.AsDataset):
+    """Dataset specifications with dims."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+
+
+@dataclass
+class SpecifiedAttrs(xs.AsDataset):
+    """Dataset specifications with attrs."""
+
+    temp: Annotated[Any, xs.use("data"), xs.attrs(units="K")]
+
+
+@dataclass
+class SpecifiedEncoding(xs.AsDataset):
+    """Dataset specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.encoding(dtype="int16")]
+
+
+@dataclass
+class SpecifiedCoord(xs.AsDataset):
+    """Dataset specifications with dims of a coordinate."""
+
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class WithEncoding(xs.AsDataset):
+    """Dataset specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    encoding: xs.Encoding[Any]
+
+
 def test_asdataset() -> None:
     np.random.seed(0)
     ds_0 = Weather0.new(
@@ -203,6 +255,59 @@ def test_asdataset_without_factory() -> None:
     assert_type(ds_4, xr.Dataset)
     assert type(ds_3) is xr.Dataset
     assert type(ds_4) is xr.Dataset
+
+
+def test_asdataset_with_dataarray() -> None:
+    lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
+    lon = xr.DataArray([2, 3], dims="lon", attrs={"units": "deg"})
+    temp = xr.DataArray(
+        np.arange(4.0).reshape(2, 2),
+        dims=("lon", "lat"),
+        coords={"lon": lon},
+        attrs={"units": "K"},
+    )
+    ds = Unspecified.new(temp, lat)
+    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
+    assert ds.temp.dims == ("lon", "lat")
+    assert ds.temp.attrs == {"units": "K"}
+    assert set(ds.coords) == {"lat", "lon"}
+
+
+def test_asdataset_with_dataarray_and_dtype() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
+    ds = UnspecifiedDtype.new(temp)
+    xr.testing.assert_identical(ds.temp, temp.astype(np.float32).rename("temp"))
+    assert ds.temp.dtype == np.float32
+    assert temp.dtype == np.float64
+
+
+@pytest.mark.parametrize(
+    "temp",
+    [
+        xr.Variable("lat", [0.0, 1.0], {"units": "K"}),
+        ("lat", [0.0, 1.0]),
+        0.0,
+    ],
+)
+def test_asdataset_with_unspecified_data(temp: Any) -> None:
+    lat = np.array([0, 1])
+    ds = Unspecified.new(temp, lat)
+    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [SpecifiedDims, SpecifiedAttrs, SpecifiedEncoding, SpecifiedCoord],
+)
+def test_asdataset_with_ambiguous_dataarray(spec: Any) -> None:
+    with pytest.raises(TypeError, match="ambiguous"):
+        spec.new(xr.DataArray([0.0, 1.0], dims="lat"))
+
+
+def test_asdataset_with_encoding() -> None:
+    temp = np.array([0.0, 1.0])
+    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WithEncoding.new(temp, None).encoding == {}
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
+import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
@@ -123,6 +124,37 @@ class Temp4(BaseModel, xs.AsDataArray):
     date: xs.Attr[str]
 
 
+@dataclass
+class WithoutCoord(xs.AsDataArray):
+    """DataArray specifications without coordinates."""
+
+    temp: Annotated[Any, xs.use("data")]
+
+
+@dataclass
+class UnspecifiedCoord(xs.AsDataArray):
+    """DataArray specifications without dims, attrs, and encoding of a coordinate."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    lat: Annotated[Any, xs.use("coord")]
+
+
+@dataclass
+class SpecifiedCoord(xs.AsDataArray):
+    """DataArray specifications with dims of a coordinate."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class WithEncoding(xs.AsDataArray):
+    """DataArray specifications with encoding."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    encoding: xs.Encoding[Any]
+
+
 def test_asdataarray() -> None:
     np.random.seed(0)
     da_0 = Temp0.new(
@@ -175,6 +207,52 @@ def test_asdataarray_without_factory() -> None:
     assert_type(da_4, xr.DataArray)
     assert type(da_3) is xr.DataArray
     assert type(da_4) is xr.DataArray
+
+
+def test_asdataarray_with_dataarray() -> None:
+    temp = xr.DataArray(
+        [0.0, 1.0],
+        dims="lat",
+        coords={"lat": [0, 1]},
+        attrs={"units": "K"},
+    )
+    da = WithoutCoord.new(temp)
+    xr.testing.assert_identical(da, temp.rename("temp"))
+
+
+def test_asdataarray_with_dataarray_and_coord() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat", coords={"lat": [0, 1], "lon": 2})
+    da = UnspecifiedCoord.new(temp, np.array([3, 4]))
+    xr.testing.assert_identical(
+        da, xr.DataArray([0.0, 1.0], {"lat": [3, 4]}, "lat", "temp")
+    )
+
+
+@pytest.mark.parametrize(
+    "lat",
+    [
+        xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"}),
+        xr.Variable("lat", [0, 1], {"units": "deg"}),
+        ("lat", [0, 1]),
+        np.array([0, 1]),
+        0,
+    ],
+)
+def test_asdataarray_with_unspecified_coord(lat: Any) -> None:
+    temp = np.array([0.0, 1.0])
+    da = UnspecifiedCoord.new(temp, lat)
+    xr.testing.assert_identical(da, xr.DataArray(temp, {"lat": lat}, "lat", "temp"))
+
+
+def test_asdataarray_with_ambiguous_coord() -> None:
+    with pytest.raises(TypeError, match="ambiguous"):
+        SpecifiedCoord.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
+
+
+def test_asdataarray_with_encoding() -> None:
+    temp = np.array([0.0, 1.0])
+    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WithEncoding.new(temp, None).encoding == {}
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

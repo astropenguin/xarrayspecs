@@ -30,51 +30,97 @@ class Use(str, Enum):
 
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
-    """Convert given specification DataFrame to an Xarray DataArray."""
-    DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, variable)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, variable)
+    """Convert given specification DataFrame to an Xarray DataArray.
+
+    Args:
+        specs: Specification DataFrame created by ``to_specframe``.
+            If it has multiple data variables, only the last one is used.
+
+    Returns:
+        Xarray DataArray created from the specification DataFrame.
+        If no coordinates are specified, those of the data are used, if any.
+
+    Raises:
+        TypeError: Raised if a coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
+    DataArray = find_last(specs, Use.FACTORY, xr.DataArray)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
     name, (dims, data, attrs, encoding) = last(
         data_vars.items(),
         (None, (None, None, None, None)),
     )
 
-    da = DataArray(data, coords, dims, name, attrs)
+    da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}))
-    da.name = last(find(specs, Use.NAME).values(), da.name)
+    da.encoding.update(find_last(specs, Use.ENCODING, encoding) or {})
+    da.name = find_last(specs, Use.NAME, da.name)
     return da
 
 
 def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
-    """Convert given specification DataFrame to an Xarray Dataset."""
-    Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, variable)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, variable)
+    """Convert given specification DataFrame to an Xarray Dataset.
 
-    ds = Dataset(data_vars, coords)
+    Args:
+        specs: Specification DataFrame created by ``to_specframe``.
+
+    Returns:
+        Xarray Dataset created from the specification DataFrame.
+
+    Raises:
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
+    Dataset = find_last(specs, Use.FACTORY, xr.Dataset)
+    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_like)
+
+    ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
+    ds.encoding.update(find_last(specs, Use.ENCODING, None) or {})
     return ds
 
 
 def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
-    """Convert given specification DataFrame to an Xarray DataTree."""
-    DataTree = last(find(specs, Use.FACTORY).values(), xr.DataTree)
+    """Convert given specification DataFrame to an Xarray DataTree.
+
+    Args:
+        specs: Specification DataFrame created by ``to_specframe``.
+            Rows with the same node are converted to the Xarray Dataset of the node.
+            Rows without a node are not included in any Dataset.
+
+    Returns:
+        Xarray DataTree created from the specification DataFrame.
+
+    Raises:
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified.
+    """
+    DataTree = find_last(specs, Use.FACTORY, xr.DataTree)
     nodes: dict[str, xr.Dataset] = {}
 
     for name, group in specs.groupby("xarrayspecs_node"):
         nodes[name] = to_dataset(group)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(last(find(specs, Use.ENCODING).values(), {}))
-    dt.name = last(find(specs, Use.NAME).values(), dt.name)
+    dt.encoding.update(find_last(specs, Use.ENCODING, None) or {})
+    dt.name = find_last(specs, Use.NAME, dt.name)
     return dt
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
-    """Convert given object to a specification DataFrame for Xarray."""
+    """Convert given object to a specification DataFrame.
+
+    Args:
+        obj: Object with Xarray specifications (e.g., dataclass instance).
+
+    Returns:
+        Specification DataFrame, where each row has the data
+        and Xarray specifications of an annotation in the object.
+        The name is filled with the index of the row if it is not specified.
+    """
     specs = ts.from_annotated(
         obj,
         conflict={
@@ -100,28 +146,63 @@ def find(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
-    format: Callable[[Any, Any], T] = lambda data, spec: data,
+    converter: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
 ) -> dict[Hashable, T]:
-    """Find items in given specification DataFrame with given Xarray use(s)."""
+    """Find data with given Xarray use(s) in given specification DataFrame.
+
+    Args:
+        specs: Specification DataFrame to search.
+        use_scalar: Xarray use of rows that have single data.
+        use_mapping: Xarray use of rows that have a mapping of names to data.
+            Rows whose mapping is ``None`` are ignored.
+        converter: Function that takes data and the specification row
+            and returns converted data. By default, the data is returned as is.
+
+    Returns:
+        Dictionary of names to (converted) data.
+        If a name is duplicated, the last data is used.
+    """
     items: dict[Hashable, T] = {}
 
     for spec in cast(Iterable[Any], specs.itertuples()):
         if (use := spec.xarrayspecs_use) == use_scalar:
-            items[spec.xarrayspecs_name] = format(spec.data, spec)
+            items[spec.xarrayspecs_name] = converter(spec.data, spec)
         elif use == use_mapping and spec.data is not None:
             for name, data in spec.data.items():
-                items[name] = format(data, spec)
+                items[name] = converter(data, spec)
 
     return items
 
 
+def find_last(specs: pd.DataFrame, use: Use, default: Any, /) -> Any:
+    """Find the last data with given Xarray use in given specification DataFrame.
+
+    Args:
+        specs: Specification DataFrame to search.
+        use: Xarray use of rows that have single data.
+        default: Default value for when no data is found.
+
+    Returns:
+        Last data if found (even if it is ``None``). Default value otherwise.
+    """
+    return last(find(specs, use).values(), default)
+
+
 def last(obj: Reversible[T], default: T, /) -> T:
-    """Return the last item of given reversible object or the default value."""
+    """Return the last element of given reversible object.
+
+    Args:
+        obj: Reversible object to get the last element from.
+        default: Default value for when the object is empty.
+
+    Returns:
+        Last element if the object is not empty. Default value otherwise.
+    """
     return next(reversed(obj), default)
 
 
-def variable(
+def to_var_def(
     data: Any,
     spec: Any,
     /,
@@ -131,7 +212,17 @@ def variable(
     dict[Hashable, Any] | None,  # attrs
     dict[Hashable, Any] | None,  # encoding
 ]:
-    """Format given data with given specification row to an Xarray variable."""
+    """Convert given data and specification row to an Xarray variable definition.
+
+    Args:
+        data: Data of the variable.
+        spec: Row of the specification DataFrame for the variable.
+
+    Returns:
+        Tuple of dims, data, attrs, and encoding of the variable.
+        The data is converted to the specified dtype, if any.
+        Each of dims, attrs, and encoding is ``None`` if it is not specified.
+    """
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)
@@ -151,3 +242,26 @@ def variable(
             data = np.asarray(data, dtype=dtype)
 
     return dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding
+
+
+def to_var_like(data: Any, spec: Any, /) -> Any:
+    """Convert given data and specification row to an Xarray variable-like object.
+
+    Unlike ``to_var_def``, it lets Xarray infer dims, attrs, and encoding
+    from the data (e.g., DataArray) if none of them is specified.
+
+    Args:
+        data: Data of the variable.
+        spec: Row of the specification DataFrame for the variable.
+
+    Returns:
+        Data of the variable (converted to the specified dtype, if any)
+        if none of dims, attrs, and encoding is specified.
+        Xarray variable definition otherwise.
+    """
+    var_def = dims, data, attrs, encoding = to_var_def(data, spec)
+
+    if dims is None and attrs is None and encoding is None:
+        return data
+
+    return var_def
