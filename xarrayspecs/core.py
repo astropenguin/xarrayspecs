@@ -355,6 +355,8 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"factory"``: Function (or class) to create the Xarray object.
             - ``"name"``: Name of the Xarray object (not used for Dataset).
 
+            If it is ``None``, the data is ignored.
+
     Returns:
         Type specification for the use.
     """

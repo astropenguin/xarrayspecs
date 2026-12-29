@@ -49,6 +49,9 @@ class Use(str, Enum):
     NAME = "name"
     """Name of the Xarray object (not used for Dataset)."""
 
+    NEVER = "never"
+    """Placeholder that matches no data (internal use)."""
+
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray.
@@ -65,7 +68,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
         TypeError: Raised if a coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    DataArray = find_last(specs, Use.FACTORY, xr.DataArray)
+    DataArray = find_last(specs, Use.FACTORY, default=xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
 
@@ -76,8 +79,8 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(find_last(specs, Use.ENCODING, encoding) or {})
-    da.name = find_last(specs, Use.NAME, da.name)
+    da.encoding.update(find_last(specs, Use.ENCODING, default=encoding) or {})
+    da.name = find_last(specs, Use.NAME, default=da.name)
     return da
 
 
@@ -94,13 +97,13 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    Dataset = find_last(specs, Use.FACTORY, xr.Dataset)
+    Dataset = find_last(specs, Use.FACTORY, default=xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_like)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    ds.encoding.update(find_last(specs, Use.ENCODING, None) or {})
+    ds.encoding.update(find_last(specs, Use.ENCODING) or {})
     return ds
 
 
@@ -119,15 +122,15 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    DataTree = find_last(specs, Use.FACTORY, xr.DataTree)
+    DataTree = find_last(specs, Use.FACTORY, default=xr.DataTree)
     nodes: dict[str, xr.Dataset] = {}
 
     for name, group in specs.groupby("xarrayspecs_node"):
         nodes[name] = to_dataset(group)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(find_last(specs, Use.ENCODING, None) or {})
-    dt.name = find_last(specs, Use.NAME, dt.name)
+    dt.encoding.update(find_last(specs, Use.ENCODING) or {})
+    dt.name = find_last(specs, Use.NAME, default=dt.name)
     return dt
 
 
@@ -166,7 +169,7 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
 def find(
     specs: pd.DataFrame,
     use_scalar: Use,
-    use_mapping: Use | None = None,
+    use_mapping: Use = Use.NEVER,
     converter: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
 ) -> dict[Hashable, T]:
@@ -176,6 +179,7 @@ def find(
         specs: Specification DataFrame to search.
         use_scalar: Xarray use of rows that have single data.
         use_mapping: Xarray use of rows that have a mapping of names to data.
+            By default, no such rows are searched for.
             Rows whose mapping is ``None`` are ignored.
         converter: Function that takes data and the specification row
             and returns converted data. By default, the data is returned as is.
@@ -196,18 +200,32 @@ def find(
     return items
 
 
-def find_last(specs: pd.DataFrame, use: Use, default: Any, /) -> Any:
-    """Find the last data with given Xarray use in given specification DataFrame.
+def find_last(
+    specs: pd.DataFrame,
+    use_scalar: Use,
+    use_mapping: Use = Use.NEVER,
+    converter: Callable[[Any, Any], Any] = lambda data, spec: data,
+    /,
+    *,
+    default: Any = None,
+) -> Any:
+    """Find the last data with given Xarray use(s) in given specification DataFrame.
 
     Args:
         specs: Specification DataFrame to search.
-        use: Xarray use of rows that have single data.
+        use_scalar: Xarray use of rows that have single data.
+        use_mapping: Xarray use of rows that have a mapping of names to data.
+            See ``find`` for details.
+        converter: Function that takes data and the specification row
+            and returns converted data. By default, the data is returned as is.
         default: Default value for when no data is found.
 
     Returns:
-        Last data if found (even if it is ``None``). Default value otherwise.
+        Last (converted) data if found (even if it is ``None``).
+        Default value otherwise.
     """
-    return last(find(specs, use).values(), default)
+    items = find(specs, use_scalar, use_mapping, converter)
+    return last(items.values(), default)
 
 
 def last(obj: Reversible[T], default: T, /) -> T:
