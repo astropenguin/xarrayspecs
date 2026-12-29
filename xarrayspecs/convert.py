@@ -15,12 +15,6 @@ from typespecs.typing import is_literal
 
 # type hints
 T = TypeVar("T")
-VarDef = tuple[
-    tuple[Hashable, ...] | None,  # dims
-    Any,  # data
-    dict[Hashable, Any] | None,  # attrs
-    dict[Hashable, Any] | None,  # encoding
-]
 
 
 class Use(str, Enum):
@@ -132,7 +126,16 @@ def last(obj: Reversible[T], default: T, /) -> T:
     return next(reversed(obj), default)
 
 
-def to_var_def(data: Any, spec: Any, /) -> VarDef:
+def to_var_def(
+    data: Any,
+    spec: Any,
+    /,
+) -> tuple[
+    tuple[Hashable, ...] | None,  # dims
+    Any,  # data
+    dict[Hashable, Any] | None,  # attrs
+    dict[Hashable, Any] | None,  # encoding
+]:
     """Convert given data and specification row to an Xarray variable definition."""
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
