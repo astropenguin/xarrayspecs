@@ -368,6 +368,11 @@ def use(use: Use | None = None, /) -> ts.Spec:
 
             If it is ``None``, the data is ignored.
 
+            If the same thing is specified more than once (e.g., data variables
+            with the same name in the same node, or factories of the same object),
+            the last one in the order of fields is used. A field redefined
+            in a subclass keeps its position in the parent class.
+
     Returns:
         Type specification for the use.
     """
