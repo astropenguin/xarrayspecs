@@ -156,6 +156,26 @@ class WithEncoding(xs.AsDataArray):
 
 
 @dataclass
+class WithSameNames(xs.AsDataArray):
+    """DataArray specifications with the same name in the first and last fields."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.name("temp")]
+    temp_1: Annotated[Any, xs.use("data")]
+    temp_2: Annotated[Any, xs.use("data"), xs.name("temp")]
+    encoding_0: Annotated[Any, xs.use("encoding"), xs.name("encoding")]
+    encoding_1: Annotated[Any, xs.use("encoding")]
+    encoding_2: Annotated[Any, xs.use("encoding"), xs.name("encoding")]
+
+
+@dataclass
+class WithSameNamesInMapping(xs.AsDataArray):
+    """DataArray specifications with mappings of names to data variables."""
+
+    temps_0: Annotated[Any, xs.use("data_vars")]
+    temps_1: Annotated[Any, xs.use("data_vars")]
+
+
+@dataclass
 class WithoutUse(xs.AsDataArray):
     """DataArray specifications with fields without use."""
 
@@ -263,6 +283,17 @@ def test_asdataarray_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
     assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
     assert WithEncoding.new(temp, None).encoding == {}
+
+
+def test_asdataarray_with_same_names() -> None:
+    da = WithSameNames.new(0, 1, 2, {"a": 0}, {"a": 1}, {"a": 2})
+    xr.testing.assert_identical(da, xr.DataArray(2, name="temp"))
+    assert da.encoding == {"a": 2}
+
+
+def test_asdataarray_with_same_names_in_mapping() -> None:
+    da = WithSameNamesInMapping.new({"a": 0, "b": 1}, {"a": 2})
+    xr.testing.assert_identical(da, xr.DataArray(2, name="a"))
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])

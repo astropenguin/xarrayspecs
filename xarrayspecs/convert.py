@@ -267,7 +267,7 @@ def find(
 
     Returns:
         Dictionary of names to (converted) data.
-        If a name is duplicated, the last data is used.
+        If a name is duplicated, the last data is used at the last position.
     """
     items: dict[Hashable, T] = {}
 
@@ -276,9 +276,12 @@ def find(
             continue
 
         if use == use_scalar:
-            items[spec.xarrayspecs_name] = converter(spec.data, spec)
+            name = spec.xarrayspecs_name
+            items.pop(name, None)  # to move the name to the end
+            items[name] = converter(spec.data, spec)
         elif use == use_mapping and spec.data is not None:
             for name, data in spec.data.items():
+                items.pop(name, None)  # to move the name to the end
                 items[name] = converter(data, spec)
 
     return items
