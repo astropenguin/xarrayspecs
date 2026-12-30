@@ -218,3 +218,39 @@ Group: /
         Attributes:
             date:     2026-03-01
 ```
+
+## Advanced Usage
+
+### Handling Scalars
+
+By default, an error is raised if a scalar is given to a data variable or coordinate that has dimensions.
+You can broadcast it to the dimensions by `xs.scalar("broadcast")`, which is useful for default values.
+The sizes of the dimensions are taken from the other data variables and coordinates.
+If any of them is unknown, an error is raised.
+
+```python
+@dataclass
+class Temp(xs.AsDataArray):
+    temp: Annotated[
+        NDArray[Any],
+        xs.use("data"),
+        xs.dims("lon", "lat"),
+    ]
+    lat: Annotated[
+        NDArray[Any] | float,
+        xs.use("coord"),
+        xs.dims("lat"),
+        xs.scalar("broadcast"),
+    ] = 0.0
+
+
+Temp.new(np.array([[1, 2, 3], [4, 5, 6]]))
+```
+```
+<xarray.DataArray 'temp' (lon: 2, lat: 3)> Size: 48B
+array([[1, 2, 3],
+       [4, 5, 6]])
+Coordinates:
+  * lat      (lat) float64 24B 0.0 0.0 0.0
+Dimensions without coordinates: lon
+```

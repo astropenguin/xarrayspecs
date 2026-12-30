@@ -239,6 +239,16 @@ class WeathersWithUnusedFields(xs.AsDataTree):
     other_2: Annotated[Any, xs.use(None), xs.node("/")]
 
 
+@dataclass
+class WeathersWithScalars(xs.AsDataTree):
+    """DataTree specifications whose scalars are broadcast in each node."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/0")]
+    temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
+    lat_0: Annotated[Lat1, xs.node("/0"), xs.scalar("broadcast")] = 0
+    lat_1: Annotated[Lat1, xs.node("/1"), xs.scalar("broadcast")] = 0
+
+
 def test_asdatatree() -> None:
     np.random.seed(0)
     dt_0 = Weathers0.new(
@@ -492,3 +502,9 @@ if TYPE_CHECKING:
     Weathers0.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore
     Weathers1.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore
     Weathers3.new(x, x, x, x, x, x, x, x, "a", "a", unknown=0)  # type: ignore
+
+
+def test_asdatatree_with_scalars() -> None:
+    dt = WeathersWithScalars.new(np.ones(2), np.ones(3))
+    assert dt["/0/lat"].shape == (2,)
+    assert dt["/1/lat"].shape == (3,)

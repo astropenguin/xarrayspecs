@@ -39,6 +39,20 @@ class VarDef(NamedTuple):
     """Encoding of the variable (``None`` if not specified)."""
 
 
+class ScalarDef(VarDef):
+    """Xarray variable definition whose scalar data is to be broadcast to its dims."""
+
+
+class Scalar(str, Enum):
+    """Policies for scalars given as data although one or more dims are specified."""
+
+    BROADCAST = "broadcast"
+    """Broadcast the scalar to the specified dims."""
+
+    ERROR = "error"
+    """Raise an error (by Xarray)."""
+
+
 class Use(str, Enum):
     """Xarray uses, which define how data is used in an Xarray object."""
 
@@ -87,11 +101,15 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     Raises:
         TypeError: Raised if a coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
     name, data_var = last(data_vars.items(), (None, None))
+    coords, data_vars = broadcast(coords, {name: data_var})
+    data_var = data_vars[name]
 
     if isinstance(data_var, VarDef):
         dims, data, attrs, encoding = data_var
@@ -119,10 +137,13 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    coords, data_vars = broadcast(coords, data_vars)
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
@@ -151,6 +172,8 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node,
             or any of its dims, dtype, attrs, and encoding is specified.
+            It is also raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     tree_specs = specs[specs.xarrayspecs_node.isna()]
     DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
@@ -183,6 +206,8 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | Any:
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node,
             or any of its dims, dtype, attrs, and encoding is specified.
+            It is also raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     is_node = specs.xarrayspecs_use.dropna() == Use.NODE
 
@@ -224,11 +249,65 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
             "xarrayspecs_encoding": None,
             "xarrayspecs_name": None,
             "xarrayspecs_node": None,
+            "xarrayspecs_scalar": Scalar.ERROR.value,
             "xarrayspecs_use": None,
         },
     )
     index = specs.index.to_series()
     return specs.assign(xarrayspecs_name=specs.xarrayspecs_name.fillna(index))
+
+
+def broadcast(
+    coords: dict[Hashable, Any],
+    data_vars: dict[Hashable, Any],
+    /,
+) -> tuple[dict[Hashable, Any], dict[Hashable, Any]]:
+    """Broadcast scalars in given coordinates and data variables to their dims.
+
+    Args:
+        coords: Dictionary of names to coordinates created by ``to_var_like``.
+        data_vars: Dictionary of names to data variables created by ``to_var_like``.
+
+    Returns:
+        Coordinates and data variables, where each ``ScalarDef`` is replaced
+        by ``VarDef`` with an array filled with the scalar. Others are not changed.
+
+    Raises:
+        ValueError: Raised if the size of any dim of a scalar is unknown.
+            The sizes are taken from those that have dims or are DataArrays.
+    """
+    variables = [*coords.values(), *data_vars.values()]
+
+    if not any(isinstance(var, ScalarDef) for var in variables):
+        return coords, data_vars
+
+    sizes: dict[Hashable, int] = {}
+
+    for var in variables:
+        if isinstance(var, ScalarDef):
+            continue
+        elif isinstance(var, (xr.DataArray, xr.Variable)):
+            sizes.update(var.sizes)
+        elif isinstance(var, VarDef) and var.dims is not None:
+            sizes.update(zip(var.dims, np.shape(var.data)))
+
+    def fill(name: Hashable, var: Any, /) -> Any:
+        if not isinstance(var, ScalarDef):
+            return var
+
+        if unknown := [dim for dim in var.dims or () if dim not in sizes]:
+            raise ValueError(
+                f"Scalar of {name!r} cannot be broadcast "
+                f"because sizes of dims {unknown!r} are unknown."
+            )
+
+        shape = [sizes[dim] for dim in var.dims or ()]
+        return VarDef(var.dims, np.full(shape, var.data), var.attrs, var.encoding)
+
+    return (
+        {name: fill(name, var) for name, var in coords.items()},
+        {name: fill(name, var) for name, var in data_vars.items()},
+    )
 
 
 def as_is(data: Any, spec: Any, /) -> Any:
@@ -356,6 +435,7 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
         if none of dims, attrs, and encoding is specified,
         which lets Xarray infer them from the data (e.g., DataArray).
         Xarray variable definition with the converted data otherwise.
+        If the data is a scalar to be broadcast, it is ``ScalarDef``.
     """
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
@@ -377,5 +457,15 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
 
     if is_unambiguous(spec):
         return data
+
+    args = (dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
+
+    if (
+        spec.xarrayspecs_scalar == Scalar.BROADCAST
+        and dims
+        and not isinstance(data, (xr.DataArray, xr.Variable))
+        and np.ndim(data) == 0
+    ):
+        return ScalarDef(*args)
     else:
-        return VarDef(dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
+        return VarDef(*args)

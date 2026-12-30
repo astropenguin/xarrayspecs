@@ -208,6 +208,16 @@ class WeatherWithUnusedFields(xs.AsDataset):
     other_2: Annotated[Any, xs.use(None)]
 
 
+@dataclass
+class WeatherWithScalars(xs.AsDataset):
+    """Dataset specifications whose scalars are broadcast."""
+
+    temp: Annotated[Any, xs.use("data")]
+    humid: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.scalar("broadcast")] = 0.5
+    lat: Annotated[xs.Coord[Lat, Any], xs.scalar("broadcast")] = 0
+    others: Annotated[xs.Coords[Lon, Any], xs.scalar("broadcast")] = None
+
+
 def test_asdataset() -> None:
     np.random.seed(0)
     ds_0 = Weather0.new(
@@ -355,3 +365,27 @@ if TYPE_CHECKING:
     Weather0.new(x, x, x, x, "a", unknown=0)  # type: ignore
     Weather1.new(x, x, x, x, "a", unknown=0)  # type: ignore
     Weather3.new(x, x, x, x, "a", unknown=0)  # type: ignore
+
+
+def test_asdataset_with_scalars() -> None:
+    # sizes are taken from the DataArray
+    temp = xr.DataArray(np.ones((2, 3)), dims=("lon", "lat"))
+    ds = WeatherWithScalars.new(temp, others={"lon": 1, "station": "A"})
+    xr.testing.assert_identical(
+        ds,
+        xr.Dataset(
+            {"temp": temp, "humid": (("lon", "lat"), np.full((2, 3), 0.5))},
+            {
+                "lat": ("lat", [0, 0, 0]),
+                "lon": ("lon", [1, 1]),
+                "station": ("lon", ["A", "A"]),
+            },
+        ),
+    )
+
+
+def test_asdataset_with_ambiguous_scalar_dataarray() -> None:
+    temp = xr.DataArray(np.ones((2, 3)), dims=("lon", "lat"))
+
+    with raises(TypeError):
+        WeatherWithScalars.new(temp, humid=xr.DataArray(0.5))

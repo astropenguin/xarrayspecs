@@ -185,6 +185,28 @@ class TempWithUnusedFields(xs.AsDataArray):
     other_2: Annotated[Any, xs.use(None)]
 
 
+@dataclass
+class TempWithScalars(xs.AsDataArray):
+    """DataArray specifications whose scalars are broadcast."""
+
+    temp: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.scalar("broadcast")]
+    lat: Annotated[xs.Coord[Lat, np.float64], xs.scalar("broadcast")] = 0
+    lon: Annotated[xs.Coord[Lon, Any], xs.scalar("broadcast")] = 0
+    flag: Annotated[
+        xs.Coord[tuple[Lon, Lat], Any],
+        xs.scalar("broadcast"),
+        xs.attrs(long_name="Flag"),
+    ] = "good"
+
+
+@dataclass
+class TempWithScalarError(xs.AsDataArray):
+    """DataArray specifications whose scalars are an error."""
+
+    temp: xs.Data[tuple[Lon, Lat], Any]
+    lat: Annotated[xs.Coord[Lat, Any], xs.scalar("error")] = 0
+
+
 def test_asdataarray() -> None:
     np.random.seed(0)
     da_0 = Temp0.new(
@@ -326,3 +348,41 @@ if TYPE_CHECKING:
     Temp0.new(x, x, x, "a", unknown=0)  # type: ignore
     Temp1.new(x, x, x, "a", unknown=0)  # type: ignore
     Temp3.new(x, x, x, "a", unknown=0)  # type: ignore
+
+
+def test_asdataarray_with_scalar_coords() -> None:
+    da = TempWithScalars.new(np.ones((2, 3)))
+    xr.testing.assert_identical(
+        da,
+        xr.DataArray(
+            np.ones((2, 3)),
+            dims=("lon", "lat"),
+            name="temp",
+            coords={
+                "lat": ("lat", np.zeros(3)),
+                "lon": ("lon", np.zeros(2, int)),
+                "flag": (
+                    ("lon", "lat"),
+                    np.full((2, 3), "good"),
+                    {"long_name": "Flag"},
+                ),
+            },
+        ),
+    )
+    assert da.lat.dtype == np.float64
+
+
+def test_asdataarray_with_scalar_data() -> None:
+    da = TempWithScalars.new(1.0, lat=[0, 1, 2], lon=[3, 4])
+    assert da.sizes == {"lon": 2, "lat": 3}
+    assert (da == 1.0).all()
+
+
+def test_asdataarray_with_scalar_and_unknown_size() -> None:
+    with raises(ValueError, match="'lon'.*unknown"):
+        TempWithScalars.new(1.0, lat=[0, 1, 2])
+
+
+def test_asdataarray_with_scalar_error() -> None:
+    with raises(ValueError):
+        TempWithScalarError.new(np.ones((2, 3)))

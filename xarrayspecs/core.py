@@ -13,6 +13,7 @@ __all__ = [
     "encoding",
     "name",
     "node",
+    "scalar",
     "use",
 ]
 
@@ -37,6 +38,9 @@ T_co = TypeVar(
     bound=xr.DataArray | xr.Dataset | xr.DataTree,
     covariant=True,
 )
+Scalar = Literal["broadcast", "error"]
+"""Type alias for policies for scalars. See ``scalar`` for details."""
+
 Use = Literal[
     "attr",
     "attrs",
@@ -185,6 +189,8 @@ def asdataarray(obj: Any, /) -> Any:
     Raises:
         TypeError: Raised if a coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     return to_dataarray(to_specframe(obj))
 
@@ -210,6 +216,8 @@ def asdataset(obj: Any, /) -> Any:
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     return to_dataset(to_specframe(obj))
 
@@ -238,6 +246,8 @@ def asdatatree(obj: Any, /) -> Any:
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node,
             or any of its dims, dtype, attrs, and encoding is specified.
+            It is also raised if a scalar cannot be broadcast
+            because the size of any of its dims is unknown.
     """
     return to_datatree(to_specframe(obj))
 
@@ -344,6 +354,25 @@ def node(node: str | None = None, /) -> ts.Spec:
         Type specification for the node.
     """
     return ts.Spec(xarrayspecs_node=node)
+
+
+def scalar(scalar: Scalar = "error", /) -> ts.Spec:
+    """Return a type specification for the policy for scalars.
+
+    Args:
+        scalar: How a scalar is handled if it is given as data
+            although one or more dims are specified. One of the following:
+
+            - ``"broadcast"``: The scalar is broadcast to the specified dims.
+              Their sizes are taken from the other data variables and coordinates
+              (in the same node) that have specified dims or are DataArrays.
+              If the size of any dim is unknown, an error is raised.
+            - ``"error"``: An error is raised by Xarray (default behavior).
+
+    Returns:
+        Type specification for the policy of a data variable or coordinate.
+    """
+    return ts.Spec(xarrayspecs_scalar=scalar)
 
 
 def use(use: Use | None = None, /) -> ts.Spec:

@@ -27,6 +27,7 @@ __all__ = [
     "encoding",
     "name",
     "node",
+    "scalar",
     "typing",
     "use",
 ]
