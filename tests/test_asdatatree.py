@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
-import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
 from pydantic import BaseModel
+from pytest import mark, raises
 
 # type hints
 Lat = Literal["lat"]
@@ -337,7 +337,7 @@ def test_asdatatree_with_encoding() -> None:
     assert WeathersWithEncoding.new(temp, None).encoding == {}
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     ("encodings", "expected_0", "expected_1"),
     [
         (({"a": 0}, None, None), {"a": 0}, {}),
@@ -399,7 +399,7 @@ def test_asdatatree_with_datatree() -> None:
     xr.testing.assert_identical(dt, expected)
 
 
-@pytest.mark.parametrize("as_datatree", [True, False])
+@mark.parametrize("as_datatree", [True, False])
 def test_asdatatree_with_root_node(as_datatree: bool) -> None:
     ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
     ds_1 = xr.Dataset({"temp": ("lat", [2.0, 3.0])})
@@ -419,8 +419,8 @@ def test_asdatatree_with_same_nodes() -> None:
     xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": ds_1}))
 
 
-@pytest.mark.parametrize("node_first", [True, False])
-@pytest.mark.parametrize(
+@mark.parametrize("node_first", [True, False])
+@mark.parametrize(
     "use",
     [
         "attr",
@@ -442,11 +442,11 @@ def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
         a: Annotated[Any, xs.use(use_0), xs.node("/a")]
         b: Annotated[Any, xs.use(use_1), xs.node("/a")]
 
-    with pytest.raises(ValueError, match="same node '/a'"):
+    with raises(ValueError, match="same node '/a'"):
         WeathersWithMixedUses.new(None, None)
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "spec",
     [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(units="K"), xs.encoding(a=0)],
 )
@@ -455,7 +455,7 @@ def test_asdatatree_with_invalid_node_spec(spec: Any) -> None:
     class WeathersWithInvalidNode(xs.AsDataTree):
         node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
 
-    with pytest.raises(ValueError, match="cannot be specified"):
+    with raises(ValueError, match="cannot be specified"):
         WeathersWithInvalidNode.new(xr.Dataset())
 
 
@@ -464,7 +464,7 @@ def test_asdatatree_with_empty_node() -> None:
     xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": None}))
 
 
-@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
+@mark.parametrize("other", [None, 0, "a", {"a": 0}])
 def test_asdatatree_with_unused_fields(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.DataTree(xr.Dataset({"temp": ("lat", temp)}))

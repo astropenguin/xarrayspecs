@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
-import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
 from pydantic import BaseModel
+from pytest import mark, raises
 
 # type hints
 Lat = Literal["lat"]
@@ -291,7 +291,7 @@ def test_asdataset_with_dataarray_and_dtype() -> None:
     assert temp.dtype == np.float64
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "temp",
     [
         xr.Variable("lat", [0.0, 1.0], {"units": "K"}),
@@ -305,7 +305,7 @@ def test_asdataset_with_variable_like_data(temp: Any) -> None:
     xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "spec",
     [
         WeatherWithDataDims,
@@ -315,7 +315,7 @@ def test_asdataset_with_variable_like_data(temp: Any) -> None:
     ],
 )
 def test_asdataset_with_ambiguous_dataarray(spec: Any) -> None:
-    with pytest.raises(TypeError, match="ambiguous"):
+    with raises(TypeError, match="ambiguous"):
         spec.new(xr.DataArray([0.0, 1.0], dims="lat"))
 
 
@@ -325,7 +325,7 @@ def test_asdataset_with_encoding() -> None:
     assert WeatherWithEncoding.new(temp, None).encoding == {}
 
 
-@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
+@mark.parametrize("other", [None, 0, "a", {"a": 0}])
 def test_asdataset_with_unused_fields(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.Dataset({"temp": ("lat", temp)})

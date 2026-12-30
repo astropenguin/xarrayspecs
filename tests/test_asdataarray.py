@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
-import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
 from pydantic import BaseModel
+from pytest import mark, raises
 
 # type hints
 Lat = Literal["lat"]
@@ -258,7 +258,7 @@ def test_asdataarray_with_dataarray_and_coord() -> None:
     )
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "lat",
     [
         xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"}),
@@ -275,7 +275,7 @@ def test_asdataarray_with_variable_like_coord(lat: Any) -> None:
 
 
 def test_asdataarray_with_ambiguous_coord() -> None:
-    with pytest.raises(TypeError, match="ambiguous"):
+    with raises(TypeError, match="ambiguous"):
         TempWithCoordDims.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
 
 
@@ -296,7 +296,7 @@ def test_asdataarray_with_same_names_in_mappings() -> None:
     xr.testing.assert_identical(da, xr.DataArray(2, name="a"))
 
 
-@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
+@mark.parametrize("other", [None, 0, "a", {"a": 0}])
 def test_asdataarray_with_unused_fields(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.DataArray(temp, dims="lat", name="temp")
