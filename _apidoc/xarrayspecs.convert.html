@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>xarrayspecs.convert module &#8212; Xarrayspecs 0.11.2 documentation</title>
+    <title>xarrayspecs.convert module &#8212; Xarrayspecs 0.12.0 documentation</title>
   
   
   
@@ -37,14 +37,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=60336169"></script>
+    <script src="../_static/documentation_options.js?v=61ccb1f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_apidoc/xarrayspecs.convert';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.11.2" />
+  <meta name="docsearch:version" content="0.12.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -422,6 +422,7 @@
                   
   <section id="module-xarrayspecs.convert">
 <span id="xarrayspecs-convert-module"></span><h1>xarrayspecs.convert module<a class="headerlink" href="#module-xarrayspecs.convert" title="Link to this heading">#</a></h1>
+<p>Conversion of objects with Xarray specifications to Xarray objects.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="xarrayspecs.convert.to_dataarray">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.convert.</span></span><span class="sig-name descname"><span class="pre">to_dataarray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">specs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataArray</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/convert.html#to_dataarray"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.convert.to_dataarray" title="Link to this definition">#</a></dt>
@@ -467,15 +468,23 @@ If no coordinates are specified, those of the data are used, if any.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>specs</strong> – Specification DataFrame created by <code class="docutils literal notranslate"><span class="pre">to_specframe</span></code>.
-Rows with the same node are converted to the Xarray Dataset of the node.
-Rows without a node are not included in any Dataset.</p>
+Rows with the same node are converted to the node by <code class="docutils literal notranslate"><span class="pre">to_node</span></code>.
+Rows without a node are not included in any node, but factory, name,
+and encoding in them are used for the DataTree itself.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Xarray DataTree created from the specification DataFrame.</p>
+<dd class="field-even"><p>Xarray DataTree created from the specification DataFrame.
+Encoding without a node is added to that of the root node,
+and has priority over it.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>TypeError</strong> – Raised if a data variable or coordinate is given as a DataArray
-    although any of its dims, attrs, and encoding is specified.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>TypeError</strong> – Raised if a data variable or coordinate is given as a DataArray
+    although any of its dims, attrs, and encoding is specified.</p></li>
+<li><p><strong>ValueError</strong> – Raised if data to be used as a node is specified
+    together with any other use for the same node,
+    or any of its dims, dtype, attrs, and encoding is specified.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>

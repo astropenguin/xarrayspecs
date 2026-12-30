@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>xarrayspecs.typing module &#8212; Xarrayspecs 0.11.2 documentation</title>
+    <title>xarrayspecs.typing module &#8212; Xarrayspecs 0.12.0 documentation</title>
   
   
   
@@ -37,14 +37,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=60336169"></script>
+    <script src="../_static/documentation_options.js?v=61ccb1f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_apidoc/xarrayspecs.typing';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.11.2" />
+  <meta name="docsearch:version" content="0.12.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -421,6 +421,91 @@
                   
   <section id="module-xarrayspecs.typing">
 <span id="xarrayspecs-typing-module"></span><h1>xarrayspecs.typing module<a class="headerlink" href="#module-xarrayspecs.typing" title="Link to this heading">#</a></h1>
+<p>Type aliases to define Xarray specifications.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.ArrayLike">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">ArrayLike</span></span><a class="reference internal" href="../_modules/xarrayspecs/typing.html#ArrayLike"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.typing.ArrayLike" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for any data with Xarray dimensions and data type.</p>
+<p>alias of <a class="reference internal" href="#xarrayspecs.typing.ArrayLike" title="xarrayspecs.typing.ArrayLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDims</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})], <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDtype</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Attr">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Attr</span></span><a class="headerlink" href="#xarrayspecs.typing.Attr" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a single attribute.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>, Spec({‘xarrayspecs_use’: ‘attr’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Attrs">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Attrs</span></span><a class="headerlink" href="#xarrayspecs.typing.Attrs" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a mapping of names to attributes (ignored if <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>] | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>, Spec({‘xarrayspecs_use’: ‘attrs’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Coord">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Coord</span></span><a class="headerlink" href="#xarrayspecs.typing.Coord" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a single coordinate.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<a class="reference internal" href="#xarrayspecs.typing.ArrayLike" title="xarrayspecs.typing.ArrayLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDims</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})], <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDtype</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]], Spec({‘xarrayspecs_use’: ‘coord’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Coords">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Coords</span></span><a class="headerlink" href="#xarrayspecs.typing.Coords" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a mapping of names to coordinates (ignored if <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code>, <a class="reference internal" href="#xarrayspecs.typing.ArrayLike" title="xarrayspecs.typing.ArrayLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDims</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})], <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDtype</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]]] | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>, Spec({‘xarrayspecs_use’: ‘coords’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Data">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Data</span></span><a class="headerlink" href="#xarrayspecs.typing.Data" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a single data variable.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<a class="reference internal" href="#xarrayspecs.typing.ArrayLike" title="xarrayspecs.typing.ArrayLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDims</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})], <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDtype</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]], Spec({‘xarrayspecs_use’: ‘data’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.DataVars">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">DataVars</span></span><a class="headerlink" href="#xarrayspecs.typing.DataVars" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a mapping of names to data variables (ignored if <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code>, <a class="reference internal" href="#xarrayspecs.typing.ArrayLike" title="xarrayspecs.typing.ArrayLike"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDims</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})], <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">TDtype</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]]] | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>, Spec({‘xarrayspecs_use’: ‘data_vars’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Dims">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Dims</span></span><a class="headerlink" href="#xarrayspecs.typing.Dims" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for Xarray dimensions (e.g., <code class="docutils literal notranslate"><span class="pre">Literal[&quot;x&quot;]</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>, Spec({‘xarrayspecs_dims’: &lt;ITSELF&gt;})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Dtype">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Dtype</span></span><a class="headerlink" href="#xarrayspecs.typing.Dtype" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for Xarray data type (e.g., <code class="docutils literal notranslate"><span class="pre">numpy.float64</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>, Spec({‘xarrayspecs_dtype’: &lt;ITSELF&gt;})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Encoding">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Encoding</span></span><a class="headerlink" href="#xarrayspecs.typing.Encoding" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for encoding of the Xarray object (empty if <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Hashable</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>] | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>, Spec({‘xarrayspecs_use’: ‘encoding’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Factory">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Factory</span></span><a class="headerlink" href="#xarrayspecs.typing.Factory" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a function (or class) to create the Xarray object.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code>[[…], <code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>], Spec({‘xarrayspecs_use’: ‘factory’})]</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="xarrayspecs.typing.Name">
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.typing.</span></span><span class="sig-name descname"><span class="pre">Name</span></span><a class="headerlink" href="#xarrayspecs.typing.Name" title="Link to this definition">#</a></dt>
+<dd><p>Type alias for a name of the Xarray object (not used for Dataset).</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Annotated</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">T</span></code>, Spec({‘xarrayspecs_use’: ‘name’})]</p>
+</dd></dl>
+
 </section>
 
 
@@ -452,6 +537,29 @@
                 <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.ArrayLike"><code class="docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Attr"><code class="docutils literal notranslate"><span class="pre">Attr</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Attrs"><code class="docutils literal notranslate"><span class="pre">Attrs</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Coord"><code class="docutils literal notranslate"><span class="pre">Coord</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Coords"><code class="docutils literal notranslate"><span class="pre">Coords</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Data"><code class="docutils literal notranslate"><span class="pre">Data</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.DataVars"><code class="docutils literal notranslate"><span class="pre">DataVars</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Dims"><code class="docutils literal notranslate"><span class="pre">Dims</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Dtype"><code class="docutils literal notranslate"><span class="pre">Dtype</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Encoding"><code class="docutils literal notranslate"><span class="pre">Encoding</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Factory"><code class="docutils literal notranslate"><span class="pre">Factory</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#xarrayspecs.typing.Name"><code class="docutils literal notranslate"><span class="pre">Name</span></code></a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
 

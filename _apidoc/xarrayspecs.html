@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>xarrayspecs package &#8212; Xarrayspecs 0.11.2 documentation</title>
+    <title>xarrayspecs package &#8212; Xarrayspecs 0.12.0 documentation</title>
   
   
   
@@ -37,14 +37,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=60336169"></script>
+    <script src="../_static/documentation_options.js?v=61ccb1f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_apidoc/xarrayspecs';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.11.2" />
+  <meta name="docsearch:version" content="0.12.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -419,17 +419,34 @@
                   
   <section id="module-xarrayspecs">
 <span id="xarrayspecs-package"></span><h1>xarrayspecs package<a class="headerlink" href="#module-xarrayspecs" title="Link to this heading">#</a></h1>
+<p>Xarray specifications via type hints.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="xarrayspecs.AsDataArray">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">AsDataArray</span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataArray"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataArray" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Mixin class for Xarray DataArray specifications.</p>
+<p>It adds the <code class="docutils literal notranslate"><span class="pre">new</span></code> class method that creates an Xarray DataArray
+to a class with Xarray specifications (e.g., dataclass).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="xarrayspecs.AsDataArray.new">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataArray.new"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataArray.new" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataArray</span></span></span></dt>
-<dd><p>Convert the Xarray specifications to an Xarray DataArray.</p>
+<dd><p>Create an Xarray DataArray from the Xarray specifications.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DataArraySpecs.new(*args,</span> <span class="pre">**kwargs)</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">asdataarray(DataArraySpecs(*args,</span> <span class="pre">**kwargs))</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DataArraySpecs</span></code> is a class that inherits this class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Positional arguments to create an instance of the class.</p></li>
+<li><p><strong>**kwargs</strong> – Keyword arguments to create an instance of the class.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray DataArray created from the instance.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -439,12 +456,28 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">AsDataTree</span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataTree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataTree" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Mixin class for Xarray DataTree specifications.</p>
+<p>It adds the <code class="docutils literal notranslate"><span class="pre">new</span></code> class method that creates an Xarray DataTree
+to a class with Xarray specifications (e.g., dataclass).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="xarrayspecs.AsDataTree.new">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataTree.new"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataTree.new" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataTree</span></span></span></dt>
-<dd><p>Convert the Xarray specifications to an Xarray DataTree.</p>
+<dd><p>Create an Xarray DataTree from the Xarray specifications.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DataTreeSpecs.new(*args,</span> <span class="pre">**kwargs)</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">asdatatree(DataTreeSpecs(*args,</span> <span class="pre">**kwargs))</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DataTreeSpecs</span></code> is a class that inherits this class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Positional arguments to create an instance of the class.</p></li>
+<li><p><strong>**kwargs</strong> – Keyword arguments to create an instance of the class.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray DataTree created from the instance.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -454,12 +487,28 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">AsDataset</span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataset" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Mixin class for Xarray Dataset specifications.</p>
+<p>It adds the <code class="docutils literal notranslate"><span class="pre">new</span></code> class method that creates an Xarray Dataset
+to a class with Xarray specifications (e.g., dataclass).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="xarrayspecs.AsDataset.new">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#AsDataset.new"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.AsDataset.new" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">~P</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dataset</span></span></span></dt>
-<dd><p>Convert the Xarray specifications to an Xarray Dataset.</p>
+<dd><p>Create an Xarray Dataset from the Xarray specifications.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DatasetSpecs.new(*args,</span> <span class="pre">**kwargs)</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">asdataset(DatasetSpecs(*args,</span> <span class="pre">**kwargs))</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DatasetSpecs</span></code> is a class that inherits this class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Positional arguments to create an instance of the class.</p></li>
+<li><p><strong>**kwargs</strong> – Keyword arguments to create an instance of the class.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray Dataset created from the instance.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -469,7 +518,23 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdataarray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">HasFactory</span><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#asdataarray"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.asdataarray" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdataarray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataArray</span></span></span></dt>
-<dd><p>Convert given Xarray specifications to an Xarray DataArray.</p>
+<dd><p>Convert given object to an Xarray DataArray.</p>
+<p><code class="docutils literal notranslate"><span class="pre">asdataarray(DataArraySpecs(*args,</span> <span class="pre">**kwargs))</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">DataArraySpecs.new(*args,</span> <span class="pre">**kwargs)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DataArraySpecs</span></code> is a class that inherits <code class="docutils literal notranslate"><span class="pre">AsDataArray</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>obj</strong> – Object with Xarray specifications (e.g., dataclass instance).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray DataArray created from the object.
+If the object has a factory, it is used to create the DataArray.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>TypeError</strong> – Raised if a coordinate is given as a DataArray
+    although any of its dims, attrs, and encoding is specified.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -477,7 +542,23 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">HasFactory</span><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#asdataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.asdataset" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dataset</span></span></span></dt>
-<dd><p>Convert given Xarray specifications to an Xarray Dataset.</p>
+<dd><p>Convert given object to an Xarray Dataset.</p>
+<p><code class="docutils literal notranslate"><span class="pre">asdataset(DatasetSpecs(*args,</span> <span class="pre">**kwargs))</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">DatasetSpecs.new(*args,</span> <span class="pre">**kwargs)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DatasetSpecs</span></code> is a class that inherits <code class="docutils literal notranslate"><span class="pre">AsDataset</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>obj</strong> – Object with Xarray specifications (e.g., dataclass instance).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray Dataset created from the object.
+If the object has a factory, it is used to create the Dataset.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>TypeError</strong> – Raised if a data variable or coordinate is given as a DataArray
+    although any of its dims, attrs, and encoding is specified.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -485,7 +566,28 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdatatree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">HasFactory</span><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#asdatatree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.asdatatree" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">asdatatree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataTree</span></span></span></dt>
-<dd><p>Convert given Xarray specifications to an Xarray DataTree.</p>
+<dd><p>Convert given object to an Xarray DataTree.</p>
+<p><code class="docutils literal notranslate"><span class="pre">asdatatree(DataTreeSpecs(*args,</span> <span class="pre">**kwargs))</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">DataTreeSpecs.new(*args,</span> <span class="pre">**kwargs)</span></code>,
+where <code class="docutils literal notranslate"><span class="pre">DataTreeSpecs</span></code> is a class that inherits <code class="docutils literal notranslate"><span class="pre">AsDataTree</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>obj</strong> – Object with Xarray specifications (e.g., dataclass instance).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Xarray DataTree created from the object.
+If the object has a factory, it is used to create the DataTree.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>TypeError</strong> – Raised if a data variable or coordinate is given as a DataArray
+    although any of its dims, attrs, and encoding is specified.</p></li>
+<li><p><strong>ValueError</strong> – Raised if data to be used as a node is specified
+    together with any other use for the same node,
+    or any of its dims, dtype, attrs, and encoding is specified.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -495,7 +597,18 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">attrs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">attrs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
-<dd><p>Returns a type specification for Xarray attributes.</p>
+<dd><p>Return a type specification for Xarray attributes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Mapping or iterable of key-value pairs of the attributes.</p></li>
+<li><p><strong>**kwargs</strong> – Attributes as keyword arguments.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the attributes of a data variable or coordinate.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -505,13 +618,33 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">dims</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">dims</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">hashable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Hashable</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
-<dd><p>Returns a type specification for Xarray dimensions.</p>
+<dd><p>Return a type specification for Xarray dimensions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>*args</strong> – Dimensions (e.g., <code class="docutils literal notranslate"><span class="pre">dims(&quot;x&quot;,</span> <span class="pre">&quot;y&quot;)</span></code>)
+or a single iterable of them (e.g., <code class="docutils literal notranslate"><span class="pre">dims((&quot;x&quot;,</span> <span class="pre">&quot;y&quot;))</span></code>).
+A single string is a dimension, not an iterable of characters.
+No arguments mean no dimensions (i.e., scalar).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the dimensions of a data variable or coordinate.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="xarrayspecs.dtype">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">dtype</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#dtype"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.dtype" title="Link to this definition">#</a></dt>
-<dd><p>Returns a type specification for Xarray data type.</p>
+<dd><p>Return a type specification for Xarray data type.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dtype</strong> – Data type that data is converted to.
+If it is <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">Any</span></code>, the data is not converted.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the data type of a data variable or coordinate.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -521,25 +654,85 @@
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">encoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Hashable</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span></dt>
-<dd><p>Returns a type specification for Xarray encoding.</p>
+<dd><p>Return a type specification for Xarray encoding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Mapping or iterable of key-value pairs of the encoding.</p></li>
+<li><p><strong>**kwargs</strong> – Encoding as keyword arguments.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the encoding of a data variable or coordinate.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="xarrayspecs.name">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Hashable</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.name" title="Link to this definition">#</a></dt>
-<dd><p>Returns a type specification for Xarray name.</p>
+<dd><p>Return a type specification for Xarray name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> – Name of a data variable, coordinate, or attribute.
+If it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the name of the annotation is used.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the name.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="xarrayspecs.node">
 <span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#node"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.node" title="Link to this definition">#</a></dt>
-<dd><p>Returns a type specification for Xarray node.</p>
+<dd><p>Return a type specification for Xarray node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>node</strong> – Path of the node in an Xarray DataTree (e.g., <code class="docutils literal notranslate"><span class="pre">&quot;/child&quot;</span></code>).
+If it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the data is not included in any node.
+Factory, name, and encoding without a node are used for the DataTree
+itself, while those with a node (including the root node <code class="docutils literal notranslate"><span class="pre">&quot;/&quot;</span></code>)
+are used for the Dataset of the node.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the node.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="xarrayspecs.use">
-<span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">use</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'attr'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'attrs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'coord'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'coords'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'data'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'data_vars'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'encoding'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'factory'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'name'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#use"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.use" title="Link to this definition">#</a></dt>
-<dd><p>Returns a type specification for Xarray use.</p>
+<span class="sig-prename descclassname"><span class="pre">xarrayspecs.</span></span><span class="sig-name descname"><span class="pre">use</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'attr'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'attrs'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'coord'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'coords'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'data'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'data_vars'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'encoding'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'factory'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'name'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'node'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Spec</span></span></span><a class="reference internal" href="../_modules/xarrayspecs/core.html#use"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#xarrayspecs.use" title="Link to this definition">#</a></dt>
+<dd><p>Return a type specification for Xarray use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>use</strong> – <p>How data is used in an Xarray object. One of the following:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;attr&quot;</span></code>: Single attribute.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;attrs&quot;</span></code>: Mapping of names to attributes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;coord&quot;</span></code>: Single coordinate.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;coords&quot;</span></code>: Mapping of names to coordinates.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;data&quot;</span></code>: Single data variable.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;data_vars&quot;</span></code>: Mapping of names to data variables.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;encoding&quot;</span></code>: Encoding of the Xarray object.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;factory&quot;</span></code>: Function (or class) to create the Xarray object.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;name&quot;</span></code>: Name of the Xarray object (not used for Dataset).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;node&quot;</span></code>: Dataset or DataTree as a node of DataTree
+(only used for DataTree). It defines the whole node, and thus cannot
+be specified together with any other use for the same node.</p></li>
+</ul>
+<p>If it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the data is ignored.</p>
+<p>If the same thing is specified more than once (e.g., data variables
+with the same name in the same node, or factories of the same object),
+the last one in the order of fields is used. A field redefined
+in a subclass keeps its position in the parent class.</p>
+</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type specification for the use.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <section id="submodules">
@@ -569,7 +762,21 @@
 <li class="toctree-l2"><a class="reference internal" href="xarrayspecs.core.html#xarrayspecs.core.use"><code class="docutils literal notranslate"><span class="pre">use()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="xarrayspecs.typing.html">xarrayspecs.typing module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarrayspecs.typing.html">xarrayspecs.typing module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.ArrayLike"><code class="docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Attr"><code class="docutils literal notranslate"><span class="pre">Attr</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Attrs"><code class="docutils literal notranslate"><span class="pre">Attrs</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Coord"><code class="docutils literal notranslate"><span class="pre">Coord</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Coords"><code class="docutils literal notranslate"><span class="pre">Coords</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Data"><code class="docutils literal notranslate"><span class="pre">Data</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.DataVars"><code class="docutils literal notranslate"><span class="pre">DataVars</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Dims"><code class="docutils literal notranslate"><span class="pre">Dims</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Dtype"><code class="docutils literal notranslate"><span class="pre">Dtype</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Encoding"><code class="docutils literal notranslate"><span class="pre">Encoding</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Factory"><code class="docutils literal notranslate"><span class="pre">Factory</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="xarrayspecs.typing.html#xarrayspecs.typing.Name"><code class="docutils literal notranslate"><span class="pre">Name</span></code></a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>

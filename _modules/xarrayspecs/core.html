@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>xarrayspecs.core &#8212; Xarrayspecs 0.11.2 documentation</title>
+    <title>xarrayspecs.core &#8212; Xarrayspecs 0.12.0 documentation</title>
   
   
   
@@ -36,14 +36,14 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=60336169"></script>
+    <script src="../../_static/documentation_options.js?v=61ccb1f1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/xarrayspecs/core';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://astropenguin.github.io/xarrayspecs/_static/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.11.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.12.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             false;
         </script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.11.2" />
+  <meta name="docsearch:version" content="0.12.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -394,7 +394,9 @@
                 <article class="bd-article">
                   
   <h1>Source code for xarrayspecs.core</h1><div class="highlight"><pre>
-<span></span><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+<span></span><span class="sd">"""Core features to define and convert Xarray specifications."""</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"AsDataArray"</span><span class="p">,</span>
     <span class="s2">"AsDataTree"</span><span class="p">,</span>
     <span class="s2">"AsDataset"</span><span class="p">,</span>
@@ -441,22 +443,34 @@
     <span class="s2">"encoding"</span><span class="p">,</span>
     <span class="s2">"factory"</span><span class="p">,</span>
     <span class="s2">"name"</span><span class="p">,</span>
+    <span class="s2">"node"</span><span class="p">,</span>
 <span class="p">]</span>
+<span class="sd">"""Type alias for Xarray uses. See ``use`` for details."""</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">HasFactory</span><span class="p">(</span><span class="n">Protocol</span><span class="p">[</span><span class="n">T_co</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Protocol for objects that have a factory of an Xarray object."""</span>
+
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">factory</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">T_co</span><span class="p">]:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">factory</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">T_co</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Function (or class) to create the Xarray object."""</span>
+        <span class="o">...</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">HasFactoryType</span><span class="p">(</span><span class="n">Protocol</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">T_co</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""Protocol for classes whose instances have a factory of an Xarray object."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HasFactory</span><span class="p">[</span><span class="n">T_co</span><span class="p">]:</span> <span class="o">...</span>
 
 
 <div class="viewcode-block" id="AsDataArray">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataArray">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AsDataArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Mixin class for Xarray DataArray specifications."""</span>
+<span class="w">    </span><span class="sd">"""Mixin class for Xarray DataArray specifications.</span>
+
+<span class="sd">    It adds the ``new`` class method that creates an Xarray DataArray</span>
+<span class="sd">    to a class with Xarray specifications (e.g., dataclass).</span>
+<span class="sd">    """</span>
 
     <span class="nd">@overload</span>
     <span class="nd">@classmethod</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
@@ -470,7 +484,19 @@
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataArray.new">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert the Xarray specifications to an Xarray DataArray."""</span>
+<span class="w">        </span><span class="sd">"""Create an Xarray DataArray from the Xarray specifications.</span>
+
+<span class="sd">        ``DataArraySpecs.new(*args, **kwargs)`` is equivalent to</span>
+<span class="sd">        ``asdataarray(DataArraySpecs(*args, **kwargs))``,</span>
+<span class="sd">        where ``DataArraySpecs`` is a class that inherits this class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            *args: Positional arguments to create an instance of the class.</span>
+<span class="sd">            **kwargs: Keyword arguments to create an instance of the class.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Xarray DataArray created from the instance.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">asdataarray</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span></div>
 </div>
 
@@ -479,7 +505,11 @@
 <div class="viewcode-block" id="AsDataset">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataset">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AsDataset</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Mixin class for Xarray Dataset specifications."""</span>
+<span class="w">    </span><span class="sd">"""Mixin class for Xarray Dataset specifications.</span>
+
+<span class="sd">    It adds the ``new`` class method that creates an Xarray Dataset</span>
+<span class="sd">    to a class with Xarray specifications (e.g., dataclass).</span>
+<span class="sd">    """</span>
 
     <span class="nd">@overload</span>
     <span class="nd">@classmethod</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
@@ -491,7 +521,19 @@
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataset.new">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert the Xarray specifications to an Xarray Dataset."""</span>
+<span class="w">        </span><span class="sd">"""Create an Xarray Dataset from the Xarray specifications.</span>
+
+<span class="sd">        ``DatasetSpecs.new(*args, **kwargs)`` is equivalent to</span>
+<span class="sd">        ``asdataset(DatasetSpecs(*args, **kwargs))``,</span>
+<span class="sd">        where ``DatasetSpecs`` is a class that inherits this class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            *args: Positional arguments to create an instance of the class.</span>
+<span class="sd">            **kwargs: Keyword arguments to create an instance of the class.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Xarray Dataset created from the instance.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">asdataset</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span></div>
 </div>
 
@@ -500,7 +542,11 @@
 <div class="viewcode-block" id="AsDataTree">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataTree">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AsDataTree</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Mixin class for Xarray DataTree specifications."""</span>
+<span class="w">    </span><span class="sd">"""Mixin class for Xarray DataTree specifications.</span>
+
+<span class="sd">    It adds the ``new`` class method that creates an Xarray DataTree</span>
+<span class="sd">    to a class with Xarray specifications (e.g., dataclass).</span>
+<span class="sd">    """</span>
 
     <span class="nd">@overload</span>
     <span class="nd">@classmethod</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
@@ -514,7 +560,19 @@
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.AsDataTree.new">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert the Xarray specifications to an Xarray DataTree."""</span>
+<span class="w">        </span><span class="sd">"""Create an Xarray DataTree from the Xarray specifications.</span>
+
+<span class="sd">        ``DataTreeSpecs.new(*args, **kwargs)`` is equivalent to</span>
+<span class="sd">        ``asdatatree(DataTreeSpecs(*args, **kwargs))``,</span>
+<span class="sd">        where ``DataTreeSpecs`` is a class that inherits this class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            *args: Positional arguments to create an instance of the class.</span>
+<span class="sd">            **kwargs: Keyword arguments to create an instance of the class.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Xarray DataTree created from the instance.</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">asdatatree</span><span class="p">(</span><span class="bp">cls</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span></div>
 </div>
 
@@ -527,7 +585,23 @@
 <div class="viewcode-block" id="asdataarray">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.asdataarray">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">asdataarray</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given Xarray specifications to an Xarray DataArray."""</span>
+<span class="w">    </span><span class="sd">"""Convert given object to an Xarray DataArray.</span>
+
+<span class="sd">    ``asdataarray(DataArraySpecs(*args, **kwargs))`` is equivalent to</span>
+<span class="sd">    ``DataArraySpecs.new(*args, **kwargs)``,</span>
+<span class="sd">    where ``DataArraySpecs`` is a class that inherits ``AsDataArray``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        obj: Object with Xarray specifications (e.g., dataclass instance).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray DataArray created from the object.</span>
+<span class="sd">        If the object has a factory, it is used to create the DataArray.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">to_dataarray</span><span class="p">(</span><span class="n">to_specframe</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span></div>
 
 
@@ -539,7 +613,23 @@
 <div class="viewcode-block" id="asdataset">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.asdataset">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">asdataset</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given Xarray specifications to an Xarray Dataset."""</span>
+<span class="w">    </span><span class="sd">"""Convert given object to an Xarray Dataset.</span>
+
+<span class="sd">    ``asdataset(DatasetSpecs(*args, **kwargs))`` is equivalent to</span>
+<span class="sd">    ``DatasetSpecs.new(*args, **kwargs)``,</span>
+<span class="sd">    where ``DatasetSpecs`` is a class that inherits ``AsDataset``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        obj: Object with Xarray specifications (e.g., dataclass instance).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray Dataset created from the object.</span>
+<span class="sd">        If the object has a factory, it is used to create the Dataset.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a data variable or coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">to_dataset</span><span class="p">(</span><span class="n">to_specframe</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span></div>
 
 
@@ -551,7 +641,26 @@
 <div class="viewcode-block" id="asdatatree">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.asdatatree">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">asdatatree</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert given Xarray specifications to an Xarray DataTree."""</span>
+<span class="w">    </span><span class="sd">"""Convert given object to an Xarray DataTree.</span>
+
+<span class="sd">    ``asdatatree(DataTreeSpecs(*args, **kwargs))`` is equivalent to</span>
+<span class="sd">    ``DataTreeSpecs.new(*args, **kwargs)``,</span>
+<span class="sd">    where ``DataTreeSpecs`` is a class that inherits ``AsDataTree``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        obj: Object with Xarray specifications (e.g., dataclass instance).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Xarray DataTree created from the object.</span>
+<span class="sd">        If the object has a factory, it is used to create the DataTree.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: Raised if a data variable or coordinate is given as a DataArray</span>
+<span class="sd">            although any of its dims, attrs, and encoding is specified.</span>
+<span class="sd">        ValueError: Raised if data to be used as a node is specified</span>
+<span class="sd">            together with any other use for the same node,</span>
+<span class="sd">            or any of its dims, dtype, attrs, and encoding is specified.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">to_datatree</span><span class="p">(</span><span class="n">to_specframe</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span></div>
 
 
@@ -565,7 +674,15 @@
 <div class="viewcode-block" id="attrs">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.attrs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">attrs</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray attributes."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray attributes.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        *args: Mapping or iterable of key-value pairs of the attributes.</span>
+<span class="sd">        **kwargs: Attributes as keyword arguments.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the attributes of a data variable or coordinate.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_attrs</span><span class="o">=</span><span class="n">ReadonlyDict</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span></div>
 
 
@@ -579,7 +696,17 @@
 <div class="viewcode-block" id="dims">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.dims">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">dims</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray dimensions."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray dimensions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        *args: Dimensions (e.g., ``dims("x", "y")``)</span>
+<span class="sd">            or a single iterable of them (e.g., ``dims(("x", "y"))``).</span>
+<span class="sd">            A single string is a dimension, not an iterable of characters.</span>
+<span class="sd">            No arguments mean no dimensions (i.e., scalar).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the dimensions of a data variable or coordinate.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_dims</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
@@ -590,7 +717,15 @@
 <div class="viewcode-block" id="dtype">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.dtype">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray data type."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray data type.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        dtype: Data type that data is converted to.</span>
+<span class="sd">            If it is ``None`` or ``Any``, the data is not converted.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the data type of a data variable or coordinate.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span></div>
 
 
@@ -604,7 +739,15 @@
 <div class="viewcode-block" id="encoding">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.encoding">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">encoding</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray encoding."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray encoding.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        *args: Mapping or iterable of key-value pairs of the encoding.</span>
+<span class="sd">        **kwargs: Encoding as keyword arguments.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the encoding of a data variable or coordinate.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_encoding</span><span class="o">=</span><span class="n">ReadonlyDict</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span></div>
 
 
@@ -612,7 +755,15 @@
 <div class="viewcode-block" id="name">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.name">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="n">Hashable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray name."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray name.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        name: Name of a data variable, coordinate, or attribute.</span>
+<span class="sd">            If it is ``None``, the name of the annotation is used.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the name.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
 
 
@@ -620,7 +771,18 @@
 <div class="viewcode-block" id="node">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.node">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">node</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray node."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray node.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        node: Path of the node in an Xarray DataTree (e.g., ``"/child"``).</span>
+<span class="sd">            If it is ``None``, the data is not included in any node.</span>
+<span class="sd">            Factory, name, and encoding without a node are used for the DataTree</span>
+<span class="sd">            itself, while those with a node (including the root node ``"/"``)</span>
+<span class="sd">            are used for the Dataset of the node.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the node.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_node</span><span class="o">=</span><span class="n">node</span><span class="p">)</span></div>
 
 
@@ -628,7 +790,34 @@
 <div class="viewcode-block" id="use">
 <a class="viewcode-back" href="../../_apidoc/xarrayspecs.core.html#xarrayspecs.use">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">use</span><span class="p">(</span><span class="n">use</span><span class="p">:</span> <span class="n">Use</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">/</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Returns a type specification for Xarray use."""</span>
+<span class="w">    </span><span class="sd">"""Return a type specification for Xarray use.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        use: How data is used in an Xarray object. One of the following:</span>
+
+<span class="sd">            - ``"attr"``: Single attribute.</span>
+<span class="sd">            - ``"attrs"``: Mapping of names to attributes.</span>
+<span class="sd">            - ``"coord"``: Single coordinate.</span>
+<span class="sd">            - ``"coords"``: Mapping of names to coordinates.</span>
+<span class="sd">            - ``"data"``: Single data variable.</span>
+<span class="sd">            - ``"data_vars"``: Mapping of names to data variables.</span>
+<span class="sd">            - ``"encoding"``: Encoding of the Xarray object.</span>
+<span class="sd">            - ``"factory"``: Function (or class) to create the Xarray object.</span>
+<span class="sd">            - ``"name"``: Name of the Xarray object (not used for Dataset).</span>
+<span class="sd">            - ``"node"``: Dataset or DataTree as a node of DataTree</span>
+<span class="sd">              (only used for DataTree). It defines the whole node, and thus cannot</span>
+<span class="sd">              be specified together with any other use for the same node.</span>
+
+<span class="sd">            If it is ``None``, the data is ignored.</span>
+
+<span class="sd">            If the same thing is specified more than once (e.g., data variables</span>
+<span class="sd">            with the same name in the same node, or factories of the same object),</span>
+<span class="sd">            the last one in the order of fields is used. A field redefined</span>
+<span class="sd">            in a subclass keeps its position in the parent class.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Type specification for the use.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">Spec</span><span class="p">(</span><span class="n">xarrayspecs_use</span><span class="o">=</span><span class="n">use</span><span class="p">)</span></div>
 
 </pre></div>
