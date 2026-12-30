@@ -110,7 +110,8 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     Args:
         specs: Specification DataFrame created by ``to_specframe``.
             Rows with the same node are converted to the Xarray Dataset of the node.
-            Rows without a node are not included in any Dataset.
+            Rows without a node are not included in any Dataset, but factory, name,
+            and encoding in them are used for the DataTree itself.
 
     Returns:
         Xarray DataTree created from the specification DataFrame.
@@ -121,16 +122,16 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    DataTree = find_last(specs, Use.FACTORY, default=xr.DataTree)
+    tree_specs = specs[specs["xarrayspecs_node"].isna()]
+    DataTree = find_last(tree_specs, Use.FACTORY, default=xr.DataTree)
+    name = find_last(tree_specs, Use.NAME)
     nodes: dict[str, xr.Dataset] = {}
-    specs_without_node = specs[specs["xarrayspecs_node"].isna()]
 
-    for name, group in specs.groupby("xarrayspecs_node"):
-        nodes[name] = to_dataset(group)  # type: ignore
+    for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
+        nodes[path] = to_dataset(node_specs)  # type: ignore
 
-    dt = DataTree.from_dict(nodes)
-    dt.encoding.update(find_last(specs_without_node, Use.ENCODING) or {})
-    dt.name = find_last(specs, Use.NAME, default=dt.name)
+    dt = DataTree.from_dict(nodes, name=name)
+    dt.encoding.update(find_last(tree_specs, Use.ENCODING) or {})
     return dt
 
 

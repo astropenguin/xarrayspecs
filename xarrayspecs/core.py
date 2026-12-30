@@ -332,6 +332,9 @@ def node(node: str | None = None, /) -> ts.Spec:
     Args:
         node: Path of the node in an Xarray DataTree (e.g., ``"/child"``).
             If it is ``None``, the data is not included in any node.
+            Factory, name, and encoding without a node are used for the DataTree
+            itself, while those with a node (including the root node ``"/"``)
+            are used for the Dataset of the node.
 
     Returns:
         Type specification for the node.
