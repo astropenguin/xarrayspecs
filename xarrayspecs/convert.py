@@ -254,7 +254,11 @@ def find(
         If a name is duplicated, the last data is used.
     """
     if converter is None:
-        converter = lambda data, spec: data
+
+        def as_is(data: Any, spec: Any, /) -> Any:
+            return data
+
+        converter = as_is
 
     items: dict[Hashable, Any] = {}
 
