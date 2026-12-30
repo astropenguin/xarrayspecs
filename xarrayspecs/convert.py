@@ -228,14 +228,27 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
     return specs
 
 
+def as_is(data: Any, spec: Any, /) -> Any:
+    """Return given data as is.
+
+    Args:
+        data: Data to be returned.
+        spec: Row of the specification DataFrame for the data (not used).
+
+    Returns:
+        The same object as the data.
+    """
+    return data
+
+
 def find(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
     /,
     *,
-    converter: Callable[[Any, Any], Any] | None = None,
-) -> dict[Hashable, Any]:
+    converter: Callable[[Any, Any], T] = as_is,
+) -> dict[Hashable, T]:
     """Find data with given Xarray use(s) in given specification DataFrame.
 
     Rows without Xarray use (i.e., ``None``) are ignored.
@@ -247,20 +260,13 @@ def find(
             If it is ``None``, no such rows are searched for.
             Rows whose mapping is ``None`` are ignored.
         converter: Function that takes data and the specification row
-            and returns converted data. If it is ``None``, the data is returned as is.
+            and returns converted data. By default, the data is returned as is.
 
     Returns:
         Dictionary of names to (converted) data.
         If a name is duplicated, the last data is used.
     """
-    if converter is None:
-
-        def as_is(data: Any, spec: Any, /) -> Any:
-            return data
-
-        converter = as_is
-
-    items: dict[Hashable, Any] = {}
+    items: dict[Hashable, T] = {}
 
     for spec in cast(Iterable[Any], specs.itertuples()):
         if (use := spec.xarrayspecs_use) is None:
@@ -281,9 +287,9 @@ def find_last(
     use_mapping: Use | None = None,
     /,
     *,
-    converter: Callable[[Any, Any], Any] | None = None,
+    converter: Callable[[Any, Any], T] = as_is,
     default: Any = None,
-) -> Any:
+) -> T | Any:
     """Find the last data with given Xarray use(s) in given specification DataFrame.
 
     Args:
@@ -292,7 +298,7 @@ def find_last(
         use_mapping: Xarray use of rows that have a mapping of names to data.
             See ``find`` for details.
         converter: Function that takes data and the specification row
-            and returns converted data. If it is ``None``, the data is returned as is.
+            and returns converted data. By default, the data is returned as is.
         default: Default value for when no data is found.
 
     Returns:
