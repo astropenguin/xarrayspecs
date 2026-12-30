@@ -455,14 +455,12 @@ def test_asdatatree_with_specified_node(spec: Any) -> None:
     class Specified(xs.AsDataTree):
         node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
 
-    with pytest.raises(TypeError, match="cannot be specified"):
+    with pytest.raises(ValueError, match="cannot be specified"):
         Specified.new(xr.Dataset())
 
 
-@pytest.mark.parametrize("node", [None, 0, {}, xr.DataArray(0)])
-def test_asdatatree_with_wrong_node(node: Any) -> None:
-    with pytest.raises(TypeError, match="must be a Dataset or DataTree"):
-        WithNode.new(node)
+def test_asdatatree_with_empty_node() -> None:
+    xr.testing.assert_identical(WithNode.new(None), xr.DataTree.from_dict({"/a": None}))
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])

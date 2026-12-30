@@ -17,6 +17,13 @@ from typespecs.typing import is_literal
 
 # type hints
 T = TypeVar("T")
+VarDef = tuple[
+    tuple[Hashable, ...] | None,  # dims
+    Any,  # data
+    dict[Hashable, Any] | None,  # attrs
+    dict[Hashable, Any] | None,  # encoding
+]
+"""Type alias for Xarray variable definitions."""
 
 
 class Use(str, Enum):
@@ -123,11 +130,10 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified,
-            or if data to be used as a node is not a Dataset or DataTree,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            although any of its dims, attrs, and encoding is specified.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node.
+            together with any other use for the same node,
+            or any of its dims, dtype, attrs, and encoding is specified.
     """
     tree_specs = specs[specs["xarrayspecs_node"].isna()]
     DataTree = find_last(tree_specs, Use.FACTORY, default=xr.DataTree)
@@ -155,11 +161,10 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified,
-            or if data to be used as a node is not a Dataset or DataTree,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            although any of its dims, attrs, and encoding is specified.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node.
+            together with any other use for the same node,
+            or any of its dims, dtype, attrs, and encoding is specified.
     """
     is_node = specs["xarrayspecs_use"].dropna() == Use.NODE
 
@@ -281,6 +286,24 @@ def find_last(
     return last(items.values(), default)
 
 
+def is_unambiguous(spec: Any, /) -> bool:
+    """Check if data can be used as is with given specification row.
+
+    Args:
+        spec: Row of the specification DataFrame for the data.
+
+    Returns:
+        ``True`` if none of dims, attrs, and encoding is specified, which means
+        that they do not conflict with those of the data (e.g., DataArray).
+        ``False`` otherwise. The dtype is not checked.
+    """
+    return (
+        spec.xarrayspecs_dims is None
+        and spec.xarrayspecs_attrs is None
+        and spec.xarrayspecs_encoding is None
+    )
+
+
 def last(obj: Reversible[T], default: T, /) -> T:
     """Return the last element of given reversible object.
 
@@ -302,45 +325,22 @@ def to_node_like(data: Any, spec: Any, /) -> xr.Dataset | xr.DataTree:
         spec: Row of the specification DataFrame for the node.
 
     Returns:
-        Data of the node as is.
+        Data of the node as is. Its type is not checked.
 
     Raises:
-        TypeError: Raised if the data is not a Dataset or DataTree,
-            or any of dims, dtype, attrs, and encoding is specified,
+        ValueError: Raised if any of dims, dtype, attrs, and encoding is specified,
             because they are only for variables.
     """
-    path = spec.xarrayspecs_node
+    if is_unambiguous(spec) and spec.xarrayspecs_dtype is None:
+        return data
 
-    if not isinstance(data, (xr.Dataset, xr.DataTree)):
-        raise TypeError(
-            f"Data to be used as node {path!r} must be a Dataset or DataTree "
-            f"(got {type(data).__name__})."
-        )
-
-    if not (
-        spec.xarrayspecs_dims is None
-        and spec.xarrayspecs_dtype is None
-        and spec.xarrayspecs_attrs is None
-        and spec.xarrayspecs_encoding is None
-    ):
-        raise TypeError(
-            "Dims, dtype, attrs, and encoding cannot be specified "
-            f"for data to be used as node {path!r}."
-        )
-
-    return data
+    raise ValueError(
+        "Dims, dtype, attrs, and encoding cannot be specified "
+        f"for data to be used as node {spec.xarrayspecs_node!r}."
+    )
 
 
-def to_var_def(
-    data: Any,
-    spec: Any,
-    /,
-) -> tuple[
-    tuple[Hashable, ...] | None,  # dims
-    Any,  # data
-    dict[Hashable, Any] | None,  # attrs
-    dict[Hashable, Any] | None,  # encoding
-]:
+def to_var_def(data: Any, spec: Any, /) -> VarDef:
     """Convert given data and specification row to an Xarray variable definition.
 
     Args:
@@ -373,7 +373,7 @@ def to_var_def(
     return dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding
 
 
-def to_var_like(data: Any, spec: Any, /) -> Any:
+def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
     """Convert given data and specification row to an Xarray variable-like object.
 
     Unlike ``to_var_def``, it lets Xarray infer dims, attrs, and encoding
@@ -388,9 +388,5 @@ def to_var_like(data: Any, spec: Any, /) -> Any:
         if none of dims, attrs, and encoding is specified.
         Xarray variable definition otherwise.
     """
-    var_def = dims, data, attrs, encoding = to_var_def(data, spec)
-
-    if dims is None and attrs is None and encoding is None:
-        return data
-    else:
-        return var_def
+    var_def = to_var_def(data, spec)
+    return var_def[1] if is_unambiguous(spec) else var_def
