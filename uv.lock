@@ -1955,7 +1955,7 @@ dev = ">=3.11.5"
 requires-dist = [
     { name = "numpy", specifier = ">=2" },
     { name = "readonlydict", specifier = ">=2" },
-    { name = "typespecs", specifier = ">=10" },
+    { name = "typespecs", specifier = ">=12" },
     { name = "xarray", specifier = ">=2025" },
 ]
 
