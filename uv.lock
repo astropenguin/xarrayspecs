@@ -1781,16 +1781,16 @@ wheels = [
 
 [[package]]
 name = "typespecs"
-version = "12.0.0"
+version = "13.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pandas" },
     { name = "readonlydict" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ce/e7/dccc6edcadb4b9f3061647a8c3437c507202d4095535488f5fc6090dad10/typespecs-12.0.0.tar.gz", hash = "sha256:68ea0f5e5a6f07838d7127a8ac5ea5b6a3df34ec8f2987f7e20dba21c961a89c", size = 105409, upload-time = "2026-09-15T11:38:38.93Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/c9/6ce6b34cc5c8175b04da7232600434396bad80eaa8e074a8edc1600a9706/typespecs-13.0.0.tar.gz", hash = "sha256:836e9f4e6b6cabce005b2be96f0745c2cd0bdcdf283ea5eadb59cc48f37bfded", size = 110844, upload-time = "2026-12-30T11:26:47.912Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fb/6d/82aff04ea84c271e488d670fb9b14ef2e5d3e59d28d331ee3bb5595f941b/typespecs-12.0.0-py3-none-any.whl", hash = "sha256:7dd8014f44ce5fe4d2074865519500e182615f076fbd67f93bbccd276d50eb2a", size = 11445, upload-time = "2026-09-15T11:38:37.959Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/af/27cd613dc61008398a5695f3985de211e93df2a0a2c5d5c38b9cabe9ad97/typespecs-13.0.0-py3-none-any.whl", hash = "sha256:e653d84fb5a235d5945bb51b6f9f298673eb3508bd2d061b85c3c6d6bdd2a9d4", size = 12537, upload-time = "2026-12-30T11:26:46.98Z" },
 ]
 
 [[package]]
