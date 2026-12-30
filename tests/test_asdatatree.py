@@ -245,8 +245,8 @@ class WeathersWithScalars(xs.AsDataTree):
 
     temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/0")]
     temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
-    lat_0: Annotated[Lat1, xs.node("/0"), xs.scalar("broadcast")] = 0
-    lat_1: Annotated[Lat1, xs.node("/1"), xs.scalar("broadcast")] = 0
+    lat_0: Annotated[Lat1, xs.node("/0"), xs.broadcast(True)] = 0
+    lat_1: Annotated[Lat1, xs.node("/1"), xs.broadcast(True)] = 0
 
 
 def test_asdatatree() -> None:

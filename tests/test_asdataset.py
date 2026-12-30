@@ -213,9 +213,9 @@ class WeatherWithScalars(xs.AsDataset):
     """Dataset specifications whose scalars are broadcast."""
 
     temp: Annotated[Any, xs.use("data")]
-    humid: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.scalar("broadcast")] = 0.5
-    lat: Annotated[xs.Coord[Lat, Any], xs.scalar("broadcast")] = 0
-    others: Annotated[xs.Coords[Lon, Any], xs.scalar("broadcast")] = None
+    humid: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.broadcast(True)] = 0.5
+    lat: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
+    others: Annotated[xs.Coords[Lon, Any], xs.broadcast(True)] = None
 
 
 def test_asdataset() -> None:

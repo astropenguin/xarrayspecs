@@ -189,22 +189,14 @@ class TempWithUnusedFields(xs.AsDataArray):
 class TempWithScalars(xs.AsDataArray):
     """DataArray specifications whose scalars are broadcast."""
 
-    temp: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.scalar("broadcast")]
-    lat: Annotated[xs.Coord[Lat, np.float64], xs.scalar("broadcast")] = 0
-    lon: Annotated[xs.Coord[Lon, Any], xs.scalar("broadcast")] = 0
+    temp: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.broadcast(True)]
+    lat: Annotated[xs.Coord[Lat, np.float64], xs.broadcast(True)] = 0
+    lon: Annotated[xs.Coord[Lon, Any], xs.broadcast(True)] = 0
     flag: Annotated[
         xs.Coord[tuple[Lon, Lat], Any],
-        xs.scalar("broadcast"),
+        xs.broadcast(True),
         xs.attrs(long_name="Flag"),
     ] = "good"
-
-
-@dataclass
-class TempWithScalarError(xs.AsDataArray):
-    """DataArray specifications whose scalars are an error."""
-
-    temp: xs.Data[tuple[Lon, Lat], Any]
-    lat: Annotated[xs.Coord[Lat, Any], xs.scalar("error")] = 0
 
 
 def test_asdataarray() -> None:
@@ -383,6 +375,12 @@ def test_asdataarray_with_scalar_and_unknown_size() -> None:
         TempWithScalars.new(1.0, lat=[0, 1, 2])
 
 
-def test_asdataarray_with_scalar_error() -> None:
+@mark.parametrize("specs", [[], [xs.broadcast()], [xs.broadcast(False)]])
+def test_asdataarray_without_broadcast(specs: Any) -> None:
+    @dataclass
+    class TempWithoutBroadcast(xs.AsDataArray):
+        temp: xs.Data[tuple[Lon, Lat], Any]
+        lat: Annotated[xs.Coord[Lat, Any], xs.name("lat"), *specs] = 0
+
     with raises(ValueError):
-        TempWithScalarError.new(np.ones((2, 3)))
+        TempWithoutBroadcast.new(np.ones((2, 3)))

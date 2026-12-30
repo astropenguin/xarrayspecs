@@ -221,10 +221,10 @@ Group: /
 
 ## Advanced Usage
 
-### Handling Scalars
+### Broadcasting Scalars
 
 By default, an error is raised if a scalar is given to a data variable or coordinate that has dimensions.
-You can broadcast it to the dimensions by `xs.scalar("broadcast")`, which is useful for default values.
+You can broadcast it to the dimensions by `xs.broadcast(True)`, which is useful for default values.
 The sizes of the dimensions are taken from the other data variables and coordinates.
 If any of them is unknown, an error is raised.
 
@@ -240,7 +240,7 @@ class Temp(xs.AsDataArray):
         NDArray[Any] | float,
         xs.use("coord"),
         xs.dims("lat"),
-        xs.scalar("broadcast"),
+        xs.broadcast(True),
     ] = 0.0
 
 

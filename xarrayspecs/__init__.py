@@ -20,6 +20,7 @@ __all__ = [
     "asdataset",
     "asdatatree",
     "attrs",
+    "broadcast",
     "convert",
     "core",
     "dims",
@@ -27,7 +28,6 @@ __all__ = [
     "encoding",
     "name",
     "node",
-    "scalar",
     "typing",
     "use",
 ]

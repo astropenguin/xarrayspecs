@@ -43,16 +43,6 @@ class ScalarDef(VarDef):
     """Xarray variable definition whose scalar data is to be broadcast to its dims."""
 
 
-class Scalar(str, Enum):
-    """Policies for scalars given as data although one or more dims are specified."""
-
-    BROADCAST = "broadcast"
-    """Broadcast the scalar to the specified dims."""
-
-    ERROR = "error"
-    """Raise an error (by Xarray)."""
-
-
 class Use(str, Enum):
     """Xarray uses, which define how data is used in an Xarray object."""
 
@@ -108,7 +98,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
     name, data_var = last(data_vars.items(), (None, None))
-    coords, data_vars = broadcast(coords, {name: data_var})
+    coords, data_vars = broadcast_scalars(coords, {name: data_var})
     data_var = data_vars[name]
 
     if isinstance(data_var, VarDef):
@@ -143,7 +133,7 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
-    coords, data_vars = broadcast(coords, data_vars)
+    coords, data_vars = broadcast_scalars(coords, data_vars)
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
@@ -244,12 +234,12 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
         },
         default={
             "xarrayspecs_attrs": None,
+            "xarrayspecs_broadcast": None,
             "xarrayspecs_dims": None,
             "xarrayspecs_dtype": None,
             "xarrayspecs_encoding": None,
             "xarrayspecs_name": None,
             "xarrayspecs_node": None,
-            "xarrayspecs_scalar": Scalar.ERROR.value,
             "xarrayspecs_use": None,
         },
     )
@@ -257,7 +247,7 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
     return specs.assign(xarrayspecs_name=specs.xarrayspecs_name.fillna(index))
 
 
-def broadcast(
+def broadcast_scalars(
     coords: dict[Hashable, Any],
     data_vars: dict[Hashable, Any],
     /,
@@ -461,7 +451,7 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
     args = (dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
 
     if (
-        spec.xarrayspecs_scalar == Scalar.BROADCAST
+        spec.xarrayspecs_broadcast
         and dims
         and not isinstance(data, (xr.DataArray, xr.Variable))
         and np.ndim(data) == 0
