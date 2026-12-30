@@ -204,6 +204,39 @@ class WithNames(xs.AsDataTree):
 
 
 @dataclass
+class WithNode(xs.AsDataTree):
+    """DataTree specifications with a Dataset or DataTree as a node."""
+
+    node: Annotated[Any, xs.use("node"), xs.node("/a")]
+
+
+@dataclass
+class WithNodeDtype(xs.AsDataTree):
+    """DataTree specifications with a Dataset as a node and its dtype."""
+
+    node: Annotated[Any, xs.use("node"), xs.dtype(np.float32), xs.node("/a")]
+
+
+@dataclass
+class WithNodes(xs.AsDataTree):
+    """DataTree specifications with multiple Datasets as the same node."""
+
+    node_0: Annotated[xr.Dataset, xs.use("node"), xs.node("/a")]
+    node_1: Annotated[xr.Dataset, xs.use("node"), xs.node("/a")]
+
+
+@dataclass
+class WithRootNode(xs.AsDataTree):
+    """DataTree specifications with a root node and fields for others."""
+
+    node: Annotated[Any, xs.use("node"), xs.node("/")]
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/a")]
+    encoding: xs.Encoding[Any]
+    name: Annotated[str, xs.use("name")] = "tree"
+    other: Annotated[Any, xs.node("/")] = None
+
+
+@dataclass
 class WithoutUse(xs.AsDataTree):
     """DataTree specifications with fields without use."""
 
@@ -351,6 +384,100 @@ def test_asdatatree_with_names() -> None:
     dt = WithNames.new(temp, temp, "tree", "node_0", "node_1")
     assert dt.name == "tree"
     assert dt["/1"].name == "1"
+
+
+def test_asdatatree_with_dataset() -> None:
+    ds = xr.Dataset(
+        {"temp": ("lat", [0.0, 1.0], {"units": "K"})},
+        {"lat": [0, 1], "lon": [2, 3, 4]},
+        {"date": "2026-03-01"},
+    )
+    ds.encoding = {"a": 0}
+    dt = WithNode.new(ds)
+    xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": ds}))
+    assert dt["/a"].encoding == {"a": 0}
+
+
+def test_asdatatree_with_dataset_and_dtype() -> None:
+    ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])}, attrs={"date": "2026-03-01"})
+    dt = WithNodeDtype.new(ds)
+    expected = xr.DataTree.from_dict({"/a": ds.astype(np.float32)})
+    xr.testing.assert_identical(dt, expected)
+    assert dt["/a/temp"].dtype == np.float32
+
+
+def test_asdatatree_with_datatree() -> None:
+    ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+    ds_1 = xr.Dataset({"humid": ("lat", [2.0, 3.0])})
+    dt = WithNode.new(xr.DataTree.from_dict({"/": ds_0, "/b": ds_1}))
+    expected = xr.DataTree.from_dict({"/a": ds_0, "/a/b": ds_1})
+    xr.testing.assert_identical(dt, expected)
+
+
+@pytest.mark.parametrize("as_datatree", [True, False])
+def test_asdatatree_with_root_node(as_datatree: bool) -> None:
+    ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+    ds_1 = xr.Dataset({"temp": ("lat", [2.0, 3.0])})
+    node = xr.DataTree(ds_0) if as_datatree else ds_0.copy()
+    node.encoding = {"a": 0}
+    dt = WithRootNode.new(node, np.array([2.0, 3.0]), {"b": 1})
+    expected = xr.DataTree.from_dict({"/": ds_0, "/a": ds_1}, name="tree")
+    xr.testing.assert_identical(dt, expected)
+    assert dt.encoding == {"a": 0, "b": 1}
+    assert node.encoding == {"a": 0}
+
+
+def test_asdatatree_with_same_nodes() -> None:
+    ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
+    ds_1 = xr.Dataset({"humid": ("lat", [2.0, 3.0])})
+    dt = WithNodes.new(ds_0, ds_1)
+    xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": ds_1}))
+
+
+@pytest.mark.parametrize("node_first", [True, False])
+@pytest.mark.parametrize(
+    "use",
+    [
+        "attr",
+        "attrs",
+        "coord",
+        "coords",
+        "data",
+        "data_vars",
+        "encoding",
+        "factory",
+        "name",
+    ],
+)
+def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
+    use_0, use_1 = ("node", use) if node_first else (use, "node")
+
+    @dataclass
+    class Mixed(xs.AsDataTree):
+        a: Annotated[Any, xs.use(use_0), xs.node("/a")]
+        b: Annotated[Any, xs.use(use_1), xs.node("/a")]
+
+    with pytest.raises(ValueError, match="same node '/a'"):
+        Mixed.new(None, None)
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [xs.dims("lat"), xs.attrs(units="K"), xs.encoding(a=0)],
+)
+def test_asdatatree_with_ambiguous_node(spec: Any) -> None:
+    @dataclass
+    class Specified(xs.AsDataTree):
+        node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
+
+    with pytest.raises(TypeError, match="must be a Dataset or DataTree"):
+        Specified.new(xr.Dataset())
+
+
+@pytest.mark.parametrize("node", [None, 0, {}, xr.DataArray(0)])
+def test_asdatatree_with_wrong_node(node: Any) -> None:
+    with pytest.raises(TypeError, match="must be a Dataset or DataTree"):
+        WithNode.new(node)
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])

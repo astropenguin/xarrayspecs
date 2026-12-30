@@ -49,6 +49,9 @@ class Use(str, Enum):
     NAME = "name"
     """Name of the Xarray object (not used for Dataset)."""
 
+    NODE = "node"
+    """Dataset or DataTree as a node of DataTree (only used for DataTree)."""
+
 
 def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """Convert given specification DataFrame to an Xarray DataArray.
@@ -109,8 +112,8 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Args:
         specs: Specification DataFrame created by ``to_specframe``.
-            Rows with the same node are converted to the Xarray Dataset of the node.
-            Rows without a node are not included in any Dataset, but factory, name,
+            Rows with the same node are converted to the node by ``to_node``.
+            Rows without a node are not included in any node, but factory, name,
             and encoding in them are used for the DataTree itself.
 
     Returns:
@@ -120,19 +123,66 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified.
+            although any of its dims, attrs, and encoding is specified,
+            or if data to be used as a node is not a Dataset or DataTree,
+            or any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if data to be used as a node is specified
+            together with any other use for the same node.
     """
     tree_specs = specs[specs["xarrayspecs_node"].isna()]
     DataTree = find_last(tree_specs, Use.FACTORY, default=xr.DataTree)
-    nodes: dict[str, xr.Dataset] = {}
+    nodes: dict[str, xr.Dataset | xr.DataTree] = {}
 
     for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
-        nodes[path] = to_dataset(node_specs)  # type: ignore
+        nodes[path] = to_node(node_specs)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
     dt.encoding.update(find_last(tree_specs, Use.ENCODING) or {})
     dt.name = find_last(tree_specs, Use.NAME, default=dt.name)
     return dt
+
+
+def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
+    """Convert given specification DataFrame to a node of an Xarray DataTree.
+
+    Args:
+        specs: Specification DataFrame whose rows have the same node.
+
+    Returns:
+        Dataset (converted to the specified dtype, if any) or DataTree
+        if it is given as the node. If multiple ones are given, the last one is used.
+        Xarray Dataset created by ``to_dataset`` otherwise.
+
+    Raises:
+        TypeError: Raised if a data variable or coordinate is given as a DataArray
+            although any of its dims, attrs, and encoding is specified,
+            or if data to be used as a node is not a Dataset or DataTree,
+            or any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if data to be used as a node is specified
+            together with any other use for the same node.
+    """
+    is_node = specs["xarrayspecs_use"].dropna() == Use.NODE
+
+    if not is_node.any():
+        return to_dataset(specs)
+
+    path = specs["xarrayspecs_node"].iloc[0]
+
+    if not is_node.all():
+        raise ValueError(
+            f"Use of {Use.NODE.value!r} cannot be specified "
+            f"together with other uses for the same node {path!r}."
+        )
+
+    node = find_last(specs, Use.NODE, None, to_var_like)
+
+    if not isinstance(node, (xr.Dataset, xr.DataTree)):
+        raise TypeError(
+            f"Data to be used as node {path!r} must be a Dataset or DataTree "
+            "without specifying dims, attrs, and encoding."
+        )
+
+    return node
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
