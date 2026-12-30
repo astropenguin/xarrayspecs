@@ -153,7 +153,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
             together with any other use for the same node,
             or any of its dims, dtype, attrs, and encoding is specified.
     """
-    tree_specs = specs[specs["xarrayspecs_node"].isna()]
+    tree_specs = specs[specs.xarrayspecs_node.isna()]
     DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
     encoding = last(find(tree_specs, Use.ENCODING).values(), None)
     nodes: dict[str, xr.Dataset | xr.DataTree] = {}
@@ -185,16 +185,16 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
             together with any other use for the same node,
             or any of its dims, dtype, attrs, and encoding is specified.
     """
-    is_node = specs["xarrayspecs_use"].dropna() == Use.NODE
+    is_node = specs.xarrayspecs_use.dropna() == Use.NODE
 
     if not is_node.any():
         return to_dataset(specs)
 
     if not is_node.all():
-        path = specs["xarrayspecs_node"].iloc[0]
         raise ValueError(
             f"Use of {Use.NODE.value!r} cannot be specified "
-            f"together with other uses for the same node {path!r}."
+            "together with other uses for the same node "
+            f"{specs.xarrayspecs_node.iloc[0]!r}."
         )
 
     nodes = find(specs, Use.NODE, converter=to_node_like)
@@ -229,8 +229,7 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
         },
     )
     index = specs.index.to_series()
-    specs["xarrayspecs_name"] = specs["xarrayspecs_name"].fillna(index)
-    return specs
+    return specs.assign(xarrayspecs_name=specs.xarrayspecs_name.fillna(index))
 
 
 def as_is(data: Any, spec: Any, /) -> Any:
