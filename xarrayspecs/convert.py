@@ -91,7 +91,6 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
-
     name, data_var = last(data_vars.items(), (None, None))
 
     if isinstance(data_var, VarDef):
@@ -156,7 +155,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     tree_specs = specs[specs.xarrayspecs_node.isna()]
     DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
     encoding = last(find(tree_specs, Use.ENCODING).values(), None)
-    nodes: dict[str, xr.Dataset | xr.DataTree] = {}
+    nodes: dict[str, xr.Dataset | Any] = {}
 
     for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
         nodes[path] = to_node(node_specs)  # type: ignore
@@ -167,15 +166,15 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     return dt
 
 
-def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
+def to_node(specs: pd.DataFrame, /) -> xr.Dataset | Any:
     """Convert given specification DataFrame to a node of an Xarray DataTree.
 
     Args:
         specs: Specification DataFrame whose rows have the same node.
 
     Returns:
-        Dataset or DataTree if it is given as the node.
-        If multiple ones are given, the last one is used.
+        Data to be used as the node (e.g., Dataset or DataTree) as is, if given.
+        If multiple ones are given, the last one is used. Its type is not checked.
         Xarray Dataset created by ``to_dataset`` otherwise.
 
     Raises:
@@ -198,7 +197,7 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
         )
 
     nodes = find(specs, Use.NODE, converter=to_node_like)
-    return last(nodes.values(), xr.Dataset())
+    return last(nodes.values(), None)
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
@@ -319,7 +318,7 @@ def is_unambiguous(spec: Any, /, *, include_dtype: bool = False) -> bool:
     )
 
 
-def to_node_like(data: Any, spec: Any, /) -> xr.Dataset | xr.DataTree:
+def to_node_like(data: Any, spec: Any, /) -> Any:
     """Convert given data and specification row to an Xarray node-like object.
 
     Args:
