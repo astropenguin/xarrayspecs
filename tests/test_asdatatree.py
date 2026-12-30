@@ -171,6 +171,39 @@ class WithEncoding(xs.AsDataTree):
 
 
 @dataclass
+class WithEncodings(xs.AsDataTree):
+    """DataTree specifications with encoding of each node."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
+    encoding: xs.Encoding[Any]
+    encoding_0: Annotated[xs.Encoding[Any], xs.node("/")]
+    encoding_1: Annotated[xs.Encoding[Any], xs.node("/1")]
+
+
+@dataclass
+class WithFactories(xs.AsDataTree):
+    """DataTree specifications with a factory of each node."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
+    factory: Annotated[Any, xs.use("factory")]
+    factory_0: Annotated[Any, xs.use("factory"), xs.node("/")]
+    factory_1: Annotated[Any, xs.use("factory"), xs.node("/1")]
+
+
+@dataclass
+class WithNames(xs.AsDataTree):
+    """DataTree specifications with a name of each node."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
+    temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
+    name: Annotated[Any, xs.use("name")]
+    name_0: Annotated[Any, xs.use("name"), xs.node("/")]
+    name_1: Annotated[Any, xs.use("name"), xs.node("/1")]
+
+
+@dataclass
 class WithoutUse(xs.AsDataTree):
     """DataTree specifications with fields without use."""
 
@@ -276,6 +309,48 @@ def test_asdatatree_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
     assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
     assert WithEncoding.new(temp, None).encoding == {}
+
+
+@pytest.mark.parametrize(
+    ("encodings", "expected_0", "expected_1"),
+    [
+        (({"a": 0}, None, None), {"a": 0}, {}),
+        ((None, {"b": 1}, None), {"b": 1}, {}),
+        ((None, None, {"c": 2}), {}, {"c": 2}),
+        (({"a": 0}, {"b": 1}, {"c": 2}), {"a": 0, "b": 1}, {"c": 2}),
+        (({"a": 0}, {"a": 1}, {"a": 2}), {"a": 0}, {"a": 2}),
+    ],
+)
+def test_asdatatree_with_encodings(
+    encodings: Any,
+    expected_0: Any,
+    expected_1: Any,
+) -> None:
+    temp = np.array([0.0, 1.0])
+    dt = WithEncodings.new(temp, temp, *encodings)
+    assert dt.encoding == expected_0
+    assert dt["/1"].encoding == expected_1
+
+
+def test_asdatatree_with_factories() -> None:
+    def factory_0(*args: Any) -> xr.Dataset:
+        return xr.Dataset(*args).assign_attrs(node=0)
+
+    def factory_1(*args: Any) -> xr.Dataset:
+        return xr.Dataset(*args).assign_attrs(node=1)
+
+    temp = np.array([0.0, 1.0])
+    dt = WithFactories.new(temp, temp, CustomTree, factory_0, factory_1)
+    assert type(dt) is CustomTree
+    assert dt.attrs == {"node": 0}
+    assert dt["/1"].attrs == {"node": 1}
+
+
+def test_asdatatree_with_names() -> None:
+    temp = np.array([0.0, 1.0])
+    dt = WithNames.new(temp, temp, "tree", "node_0", "node_1")
+    assert dt.name == "tree"
+    assert dt["/1"].name == "1"
 
 
 @pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
