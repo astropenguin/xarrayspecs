@@ -124,14 +124,14 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     """
     tree_specs = specs[specs["xarrayspecs_node"].isna()]
     DataTree = find_last(tree_specs, Use.FACTORY, default=xr.DataTree)
-    name = find_last(tree_specs, Use.NAME)
     nodes: dict[str, xr.Dataset] = {}
 
     for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
         nodes[path] = to_dataset(node_specs)  # type: ignore
 
-    dt = DataTree.from_dict(nodes, name=name)
+    dt = DataTree.from_dict(nodes)
     dt.encoding.update(find_last(tree_specs, Use.ENCODING) or {})
+    dt.name = find_last(tree_specs, Use.NAME, default=dt.name)
     return dt
 
 
