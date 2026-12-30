@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
-import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
 from pydantic import BaseModel
+from pytest import mark, raises
 
 # type hints
 Lat = Literal["lat"]
@@ -155,15 +155,15 @@ class Weathers4(BaseModel, xs.AsDataTree):
 
 
 @dataclass
-class Unspecified(xs.AsDataTree):
-    """DataTree specifications without dims, attrs, and encoding."""
+class WeathersWithUseOnly(xs.AsDataTree):
+    """DataTree specifications with fields that have use (and node) only."""
 
     temp: Annotated[Any, xs.use("data"), xs.node("/0")]
     lat: Annotated[Any, xs.use("coord"), xs.node("/0")]
 
 
 @dataclass
-class WithEncoding(xs.AsDataTree):
+class WeathersWithEncoding(xs.AsDataTree):
     """DataTree specifications with encoding."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
@@ -171,8 +171,8 @@ class WithEncoding(xs.AsDataTree):
 
 
 @dataclass
-class WithEncodings(xs.AsDataTree):
-    """DataTree specifications with encoding of each node."""
+class WeathersWithNodeEncodings(xs.AsDataTree):
+    """DataTree specifications with encoding of the tree and each node."""
 
     temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
     temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
@@ -182,8 +182,8 @@ class WithEncodings(xs.AsDataTree):
 
 
 @dataclass
-class WithFactories(xs.AsDataTree):
-    """DataTree specifications with a factory of each node."""
+class WeathersWithNodeFactories(xs.AsDataTree):
+    """DataTree specifications with a factory of the tree and each node."""
 
     temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
     temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
@@ -193,8 +193,8 @@ class WithFactories(xs.AsDataTree):
 
 
 @dataclass
-class WithNames(xs.AsDataTree):
-    """DataTree specifications with a name of each node."""
+class WeathersWithNodeNames(xs.AsDataTree):
+    """DataTree specifications with a name of the tree and each node."""
 
     temp_0: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
     temp_1: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/1")]
@@ -204,14 +204,14 @@ class WithNames(xs.AsDataTree):
 
 
 @dataclass
-class WithNode(xs.AsDataTree):
+class WeathersWithNode(xs.AsDataTree):
     """DataTree specifications with a Dataset or DataTree as a node."""
 
     node: Annotated[Any, xs.use("node"), xs.node("/a")]
 
 
 @dataclass
-class WithNodes(xs.AsDataTree):
+class WeathersWithSameNodes(xs.AsDataTree):
     """DataTree specifications with multiple Datasets as the same node."""
 
     node_0: Annotated[xr.Dataset, xs.use("node"), xs.node("/a")]
@@ -219,8 +219,8 @@ class WithNodes(xs.AsDataTree):
 
 
 @dataclass
-class WithRootNode(xs.AsDataTree):
-    """DataTree specifications with a root node and fields for others."""
+class WeathersWithRootNode(xs.AsDataTree):
+    """DataTree specifications with a Dataset or DataTree as the root node."""
 
     node: Annotated[Any, xs.use("node"), xs.node("/")]
     temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/a")]
@@ -230,7 +230,7 @@ class WithRootNode(xs.AsDataTree):
 
 
 @dataclass
-class WithoutUse(xs.AsDataTree):
+class WeathersWithUnusedFields(xs.AsDataTree):
     """DataTree specifications with fields without use."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.node("/")]
@@ -326,18 +326,18 @@ def test_asdatatree_without_factory() -> None:
 def test_asdatatree_with_dataarray() -> None:
     lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
     temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
-    dt = Unspecified.new(temp, lat)
+    dt = WeathersWithUseOnly.new(temp, lat)
     ds = xr.Dataset({"temp": temp}, {"lat": lat})
     xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
 
 
 def test_asdatatree_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
-    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
-    assert WithEncoding.new(temp, None).encoding == {}
+    assert WeathersWithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert WeathersWithEncoding.new(temp, None).encoding == {}
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     ("encodings", "expected_0", "expected_1"),
     [
         (({"a": 0}, None, None), {"a": 0}, {}),
@@ -347,18 +347,18 @@ def test_asdatatree_with_encoding() -> None:
         (({"a": 0}, {"a": 1}, {"a": 2}), {"a": 0}, {"a": 2}),
     ],
 )
-def test_asdatatree_with_encodings(
+def test_asdatatree_with_node_encodings(
     encodings: Any,
     expected_0: Any,
     expected_1: Any,
 ) -> None:
     temp = np.array([0.0, 1.0])
-    dt = WithEncodings.new(temp, temp, *encodings)
+    dt = WeathersWithNodeEncodings.new(temp, temp, *encodings)
     assert dt.encoding == expected_0
     assert dt["/1"].encoding == expected_1
 
 
-def test_asdatatree_with_factories() -> None:
+def test_asdatatree_with_node_factories() -> None:
     def factory_0(*args: Any) -> xr.Dataset:
         return xr.Dataset(*args).assign_attrs(node=0)
 
@@ -366,15 +366,15 @@ def test_asdatatree_with_factories() -> None:
         return xr.Dataset(*args).assign_attrs(node=1)
 
     temp = np.array([0.0, 1.0])
-    dt = WithFactories.new(temp, temp, CustomTree, factory_0, factory_1)
+    dt = WeathersWithNodeFactories.new(temp, temp, CustomTree, factory_0, factory_1)
     assert type(dt) is CustomTree
     assert dt.attrs == {"node": 0}
     assert dt["/1"].attrs == {"node": 1}
 
 
-def test_asdatatree_with_names() -> None:
+def test_asdatatree_with_node_names() -> None:
     temp = np.array([0.0, 1.0])
-    dt = WithNames.new(temp, temp, "tree", "node_0", "node_1")
+    dt = WeathersWithNodeNames.new(temp, temp, "tree", "node_0", "node_1")
     assert dt.name == "tree"
     assert dt["/1"].name == "1"
 
@@ -386,7 +386,7 @@ def test_asdatatree_with_dataset() -> None:
         {"date": "2026-03-01"},
     )
     ds.encoding = {"a": 0}
-    dt = WithNode.new(ds)
+    dt = WeathersWithNode.new(ds)
     xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": ds}))
     assert dt["/a"].encoding == {"a": 0}
 
@@ -394,18 +394,18 @@ def test_asdatatree_with_dataset() -> None:
 def test_asdatatree_with_datatree() -> None:
     ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
     ds_1 = xr.Dataset({"humid": ("lat", [2.0, 3.0])})
-    dt = WithNode.new(xr.DataTree.from_dict({"/": ds_0, "/b": ds_1}))
+    dt = WeathersWithNode.new(xr.DataTree.from_dict({"/": ds_0, "/b": ds_1}))
     expected = xr.DataTree.from_dict({"/a": ds_0, "/a/b": ds_1})
     xr.testing.assert_identical(dt, expected)
 
 
-@pytest.mark.parametrize("as_datatree", [True, False])
+@mark.parametrize("as_datatree", [True, False])
 def test_asdatatree_with_root_node(as_datatree: bool) -> None:
     ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
     ds_1 = xr.Dataset({"temp": ("lat", [2.0, 3.0])})
     node = xr.DataTree(ds_0) if as_datatree else ds_0.copy()
     node.encoding = {"a": 0}
-    dt = WithRootNode.new(node, np.array([2.0, 3.0]), {"b": 1})
+    dt = WeathersWithRootNode.new(node, np.array([2.0, 3.0]), {"b": 1})
     expected = xr.DataTree.from_dict({"/": ds_0, "/a": ds_1}, name="tree")
     xr.testing.assert_identical(dt, expected)
     assert dt.encoding == {"a": 0, "b": 1}
@@ -415,12 +415,12 @@ def test_asdatatree_with_root_node(as_datatree: bool) -> None:
 def test_asdatatree_with_same_nodes() -> None:
     ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
     ds_1 = xr.Dataset({"humid": ("lat", [2.0, 3.0])})
-    dt = WithNodes.new(ds_0, ds_1)
+    dt = WeathersWithSameNodes.new(ds_0, ds_1)
     xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": ds_1}))
 
 
-@pytest.mark.parametrize("node_first", [True, False])
-@pytest.mark.parametrize(
+@mark.parametrize("node_first", [True, False])
+@mark.parametrize(
     "use",
     [
         "attr",
@@ -438,36 +438,38 @@ def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
     use_0, use_1 = ("node", use) if node_first else (use, "node")
 
     @dataclass
-    class Mixed(xs.AsDataTree):
+    class WeathersWithMixedUses(xs.AsDataTree):
         a: Annotated[Any, xs.use(use_0), xs.node("/a")]
         b: Annotated[Any, xs.use(use_1), xs.node("/a")]
 
-    with pytest.raises(ValueError, match="same node '/a'"):
-        Mixed.new(None, None)
+    with raises(ValueError, match="same node '/a'"):
+        WeathersWithMixedUses.new(None, None)
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "spec",
     [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(units="K"), xs.encoding(a=0)],
 )
-def test_asdatatree_with_specified_node(spec: Any) -> None:
+def test_asdatatree_with_invalid_node_spec(spec: Any) -> None:
     @dataclass
-    class Specified(xs.AsDataTree):
+    class WeathersWithInvalidNode(xs.AsDataTree):
         node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
 
-    with pytest.raises(ValueError, match="cannot be specified"):
-        Specified.new(xr.Dataset())
+    with raises(ValueError, match="cannot be specified"):
+        WeathersWithInvalidNode.new(xr.Dataset())
 
 
 def test_asdatatree_with_empty_node() -> None:
-    xr.testing.assert_identical(WithNode.new(None), xr.DataTree.from_dict({"/a": None}))
+    dt = WeathersWithNode.new(None)
+    xr.testing.assert_identical(dt, xr.DataTree.from_dict({"/a": None}))
 
 
-@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
-def test_asdatatree_without_use(other: Any) -> None:
+@mark.parametrize("other", [None, 0, "a", {"a": 0}])
+def test_asdatatree_with_unused_fields(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.DataTree(xr.Dataset({"temp": ("lat", temp)}))
-    xr.testing.assert_identical(WithoutUse.new(temp, other, other, other), expected)
+    dt = WeathersWithUnusedFields.new(temp, other, other, other)
+    xr.testing.assert_identical(dt, expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)

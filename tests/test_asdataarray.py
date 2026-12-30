@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, assert_type
 
 # dependencies
 import numpy as np
-import pytest
 import xarray as xr
 import xarrayspecs as xs
 from numpy.typing import NDArray
 from pydantic import BaseModel
+from pytest import mark, raises
 
 # type hints
 Lat = Literal["lat"]
@@ -125,22 +125,22 @@ class Temp4(BaseModel, xs.AsDataArray):
 
 
 @dataclass
-class WithoutCoord(xs.AsDataArray):
+class TempWithoutCoord(xs.AsDataArray):
     """DataArray specifications without coordinates."""
 
     temp: Annotated[Any, xs.use("data")]
 
 
 @dataclass
-class UnspecifiedCoord(xs.AsDataArray):
-    """DataArray specifications without dims, attrs, and encoding of a coordinate."""
+class TempWithUseOnlyCoord(xs.AsDataArray):
+    """DataArray specifications with a coordinate that has use only."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
     lat: Annotated[Any, xs.use("coord")]
 
 
 @dataclass
-class SpecifiedCoord(xs.AsDataArray):
+class TempWithCoordDims(xs.AsDataArray):
     """DataArray specifications with dims of a coordinate."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
@@ -148,7 +148,7 @@ class SpecifiedCoord(xs.AsDataArray):
 
 
 @dataclass
-class WithEncoding(xs.AsDataArray):
+class TempWithEncoding(xs.AsDataArray):
     """DataArray specifications with encoding."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
@@ -156,8 +156,8 @@ class WithEncoding(xs.AsDataArray):
 
 
 @dataclass
-class WithSameNames(xs.AsDataArray):
-    """DataArray specifications with the same name in the first and last fields."""
+class TempWithSameNames(xs.AsDataArray):
+    """DataArray specifications with fields that have the same name."""
 
     temp_0: Annotated[Any, xs.use("data"), xs.name("temp")]
     temp_1: Annotated[Any, xs.use("data")]
@@ -168,15 +168,15 @@ class WithSameNames(xs.AsDataArray):
 
 
 @dataclass
-class WithSameNamesInMapping(xs.AsDataArray):
-    """DataArray specifications with mappings of names to data variables."""
+class TempWithSameNamesInMappings(xs.AsDataArray):
+    """DataArray specifications with mappings that have the same name."""
 
     temps_0: Annotated[Any, xs.use("data_vars")]
     temps_1: Annotated[Any, xs.use("data_vars")]
 
 
 @dataclass
-class WithoutUse(xs.AsDataArray):
+class TempWithUnusedFields(xs.AsDataArray):
     """DataArray specifications with fields without use."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
@@ -246,19 +246,19 @@ def test_asdataarray_with_dataarray() -> None:
         coords={"lat": [0, 1]},
         attrs={"units": "K"},
     )
-    da = WithoutCoord.new(temp)
+    da = TempWithoutCoord.new(temp)
     xr.testing.assert_identical(da, temp.rename("temp"))
 
 
 def test_asdataarray_with_dataarray_and_coord() -> None:
     temp = xr.DataArray([0.0, 1.0], dims="lat", coords={"lat": [0, 1], "lon": 2})
-    da = UnspecifiedCoord.new(temp, np.array([3, 4]))
+    da = TempWithUseOnlyCoord.new(temp, np.array([3, 4]))
     xr.testing.assert_identical(
         da, xr.DataArray([0.0, 1.0], {"lat": [3, 4]}, "lat", "temp")
     )
 
 
-@pytest.mark.parametrize(
+@mark.parametrize(
     "lat",
     [
         xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"}),
@@ -268,39 +268,40 @@ def test_asdataarray_with_dataarray_and_coord() -> None:
         0,
     ],
 )
-def test_asdataarray_with_unspecified_coord(lat: Any) -> None:
+def test_asdataarray_with_variable_like_coord(lat: Any) -> None:
     temp = np.array([0.0, 1.0])
-    da = UnspecifiedCoord.new(temp, lat)
+    da = TempWithUseOnlyCoord.new(temp, lat)
     xr.testing.assert_identical(da, xr.DataArray(temp, {"lat": lat}, "lat", "temp"))
 
 
 def test_asdataarray_with_ambiguous_coord() -> None:
-    with pytest.raises(TypeError, match="ambiguous"):
-        SpecifiedCoord.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
+    with raises(TypeError, match="ambiguous"):
+        TempWithCoordDims.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
 
 
 def test_asdataarray_with_encoding() -> None:
     temp = np.array([0.0, 1.0])
-    assert WithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
-    assert WithEncoding.new(temp, None).encoding == {}
+    assert TempWithEncoding.new(temp, {"a": 0}).encoding == {"a": 0}
+    assert TempWithEncoding.new(temp, None).encoding == {}
 
 
 def test_asdataarray_with_same_names() -> None:
-    da = WithSameNames.new(0, 1, 2, {"a": 0}, {"a": 1}, {"a": 2})
+    da = TempWithSameNames.new(0, 1, 2, {"a": 0}, {"a": 1}, {"a": 2})
     xr.testing.assert_identical(da, xr.DataArray(2, name="temp"))
     assert da.encoding == {"a": 2}
 
 
-def test_asdataarray_with_same_names_in_mapping() -> None:
-    da = WithSameNamesInMapping.new({"a": 0, "b": 1}, {"a": 2})
+def test_asdataarray_with_same_names_in_mappings() -> None:
+    da = TempWithSameNamesInMappings.new({"a": 0, "b": 1}, {"a": 2})
     xr.testing.assert_identical(da, xr.DataArray(2, name="a"))
 
 
-@pytest.mark.parametrize("other", [None, 0, "a", {"a": 0}])
-def test_asdataarray_without_use(other: Any) -> None:
+@mark.parametrize("other", [None, 0, "a", {"a": 0}])
+def test_asdataarray_with_unused_fields(other: Any) -> None:
     temp = np.array([0.0, 1.0])
     expected = xr.DataArray(temp, dims="lat", name="temp")
-    xr.testing.assert_identical(WithoutUse.new(temp, other, other, other), expected)
+    da = TempWithUnusedFields.new(temp, other, other, other)
+    xr.testing.assert_identical(da, expected)
 
 
 # calls that type checkers must reject (unused ignore comments are reported)
