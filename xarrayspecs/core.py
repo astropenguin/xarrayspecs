@@ -47,6 +47,7 @@ Use = Literal[
     "encoding",
     "factory",
     "name",
+    "node",
 ]
 """Type alias for Xarray uses. See ``use`` for details."""
 
@@ -234,6 +235,9 @@ def asdatatree(obj: Any, /) -> Any:
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
+        ValueError: Raised if data to be used as a node is specified
+            together with any other use for the same node,
+            or any of its dims, dtype, attrs, and encoding is specified.
     """
     return to_datatree(to_specframe(obj))
 
@@ -357,8 +361,16 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"encoding"``: Encoding of the Xarray object.
             - ``"factory"``: Function (or class) to create the Xarray object.
             - ``"name"``: Name of the Xarray object (not used for Dataset).
+            - ``"node"``: Dataset or DataTree as a node of DataTree
+              (only used for DataTree). It defines the whole node, and thus cannot
+              be specified together with any other use for the same node.
 
             If it is ``None``, the data is ignored.
+
+            If the same thing is specified more than once (e.g., data variables
+            with the same name in the same node, or factories of the same object),
+            the last one in the order of fields is used. A field redefined
+            in a subclass keeps its position in the parent class.
 
     Returns:
         Type specification for the use.
