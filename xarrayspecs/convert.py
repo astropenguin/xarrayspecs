@@ -125,7 +125,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified,
             or if data to be used as a node is not a Dataset or DataTree,
-            or any of its dims, attrs, and encoding is specified.
+            or any of its dims, dtype, attrs, and encoding is specified.
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node.
     """
@@ -149,15 +149,15 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
         specs: Specification DataFrame whose rows have the same node.
 
     Returns:
-        Dataset (converted to the specified dtype, if any) or DataTree
-        if it is given as the node. If multiple ones are given, the last one is used.
+        Dataset or DataTree if it is given as the node.
+        If multiple ones are given, the last one is used.
         Xarray Dataset created by ``to_dataset`` otherwise.
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified,
             or if data to be used as a node is not a Dataset or DataTree,
-            or any of its dims, attrs, and encoding is specified.
+            or any of its dims, dtype, attrs, and encoding is specified.
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node.
     """
@@ -166,23 +166,14 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
     if not is_node.any():
         return to_dataset(specs)
 
-    path = specs["xarrayspecs_node"].iloc[0]
-
     if not is_node.all():
+        path = specs["xarrayspecs_node"].iloc[0]
         raise ValueError(
             f"Use of {Use.NODE.value!r} cannot be specified "
             f"together with other uses for the same node {path!r}."
         )
 
-    node = find_last(specs, Use.NODE, converter=to_var_like)
-
-    if not isinstance(node, (xr.Dataset, xr.DataTree)):
-        raise TypeError(
-            f"Data to be used as node {path!r} must be a Dataset or DataTree "
-            "without specifying dims, attrs, and encoding."
-        )
-
-    return node
+    return find_last(specs, Use.NODE, converter=to_node_like)
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
@@ -301,6 +292,43 @@ def last(obj: Reversible[T], default: T, /) -> T:
         Last element if the object is not empty. Default value otherwise.
     """
     return next(reversed(obj), default)
+
+
+def to_node_like(data: Any, spec: Any, /) -> xr.Dataset | xr.DataTree:
+    """Convert given data and specification row to an Xarray node-like object.
+
+    Args:
+        data: Data of the node.
+        spec: Row of the specification DataFrame for the node.
+
+    Returns:
+        Data of the node as is.
+
+    Raises:
+        TypeError: Raised if the data is not a Dataset or DataTree,
+            or any of dims, dtype, attrs, and encoding is specified,
+            because they are only for variables.
+    """
+    path = spec.xarrayspecs_node
+
+    if not isinstance(data, (xr.Dataset, xr.DataTree)):
+        raise TypeError(
+            f"Data to be used as node {path!r} must be a Dataset or DataTree "
+            f"(got {type(data).__name__})."
+        )
+
+    if not (
+        spec.xarrayspecs_dims is None
+        and spec.xarrayspecs_dtype is None
+        and spec.xarrayspecs_attrs is None
+        and spec.xarrayspecs_encoding is None
+    ):
+        raise TypeError(
+            "Dims, dtype, attrs, and encoding cannot be specified "
+            f"for data to be used as node {path!r}."
+        )
+
+    return data
 
 
 def to_var_def(

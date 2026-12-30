@@ -211,13 +211,6 @@ class WithNode(xs.AsDataTree):
 
 
 @dataclass
-class WithNodeDtype(xs.AsDataTree):
-    """DataTree specifications with a Dataset as a node and its dtype."""
-
-    node: Annotated[Any, xs.use("node"), xs.dtype(np.float32), xs.node("/a")]
-
-
-@dataclass
 class WithNodes(xs.AsDataTree):
     """DataTree specifications with multiple Datasets as the same node."""
 
@@ -398,14 +391,6 @@ def test_asdatatree_with_dataset() -> None:
     assert dt["/a"].encoding == {"a": 0}
 
 
-def test_asdatatree_with_dataset_and_dtype() -> None:
-    ds = xr.Dataset({"temp": ("lat", [0.0, 1.0])}, attrs={"date": "2026-03-01"})
-    dt = WithNodeDtype.new(ds)
-    expected = xr.DataTree.from_dict({"/a": ds.astype(np.float32)})
-    xr.testing.assert_identical(dt, expected)
-    assert dt["/a/temp"].dtype == np.float32
-
-
 def test_asdatatree_with_datatree() -> None:
     ds_0 = xr.Dataset({"temp": ("lat", [0.0, 1.0])})
     ds_1 = xr.Dataset({"humid": ("lat", [2.0, 3.0])})
@@ -463,14 +448,14 @@ def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
 
 @pytest.mark.parametrize(
     "spec",
-    [xs.dims("lat"), xs.attrs(units="K"), xs.encoding(a=0)],
+    [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(units="K"), xs.encoding(a=0)],
 )
-def test_asdatatree_with_ambiguous_node(spec: Any) -> None:
+def test_asdatatree_with_specified_node(spec: Any) -> None:
     @dataclass
     class Specified(xs.AsDataTree):
         node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
 
-    with pytest.raises(TypeError, match="must be a Dataset or DataTree"):
+    with pytest.raises(TypeError, match="cannot be specified"):
         Specified.new(xr.Dataset())
 
 

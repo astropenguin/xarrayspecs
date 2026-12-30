@@ -236,7 +236,7 @@ def asdatatree(obj: Any, /) -> Any:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified,
             or if data to be used as a node is not a Dataset or DataTree,
-            or any of its dims, attrs, and encoding is specified.
+            or any of its dims, dtype, attrs, and encoding is specified.
         ValueError: Raised if data to be used as a node is specified
             together with any other use for the same node.
     """
