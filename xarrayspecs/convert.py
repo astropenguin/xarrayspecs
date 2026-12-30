@@ -5,7 +5,7 @@ __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 # standard library
 from collections.abc import Callable, Hashable, Iterable, Reversible
 from enum import Enum
-from typing import Any, TypeVar, cast, get_args, get_origin
+from typing import Any, NamedTuple, TypeVar, cast, get_args, get_origin
 
 # dependencies
 import numpy as np
@@ -17,13 +17,26 @@ from typespecs.typing import is_literal
 
 # type hints
 T = TypeVar("T")
-VarDef = tuple[
-    tuple[Hashable, ...] | None,  # dims
-    Any,  # data
-    dict[Hashable, Any] | None,  # attrs
-    dict[Hashable, Any] | None,  # encoding
-]
-"""Type alias for Xarray variable definitions."""
+
+
+class VarDef(NamedTuple):
+    """Xarray variable definition.
+
+    Xarray accepts it in the same way as a tuple of dims, data, attrs, and encoding,
+    while it can be distinguished from a tuple given as data.
+    """
+
+    dims: tuple[Hashable, ...] | None
+    """Dimensions of the variable (``None`` if not specified)."""
+
+    data: Any
+    """Data of the variable."""
+
+    attrs: dict[Hashable, Any] | None
+    """Attributes of the variable (``None`` if not specified)."""
+
+    encoding: dict[Hashable, Any] | None
+    """Encoding of the variable (``None`` if not specified)."""
 
 
 class Use(str, Enum):
@@ -77,12 +90,14 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     """
     DataArray = find_last(specs, Use.FACTORY, default=xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_def)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
 
-    name, (dims, data, attrs, encoding) = last(
-        data_vars.items(),
-        (None, (None, None, None, None)),
-    )
+    name, data_var = last(data_vars.items(), (None, None))
+
+    if isinstance(data_var, VarDef):
+        dims, data, attrs, encoding = data_var
+    else:
+        dims, data, attrs, encoding = (None, data_var, None, None)
 
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
@@ -219,8 +234,8 @@ def find(
     use_mapping: Use | None = None,
     /,
     *,
-    converter: Callable[[Any, Any], T] | None = None,
-) -> dict[Hashable, T]:
+    converter: Callable[[Any, Any], Any] | None = None,
+) -> dict[Hashable, Any]:
     """Find data with given Xarray use(s) in given specification DataFrame.
 
     Rows without Xarray use (i.e., ``None``) are ignored.
@@ -239,11 +254,9 @@ def find(
         If a name is duplicated, the last data is used.
     """
     if converter is None:
+        converter = lambda data, spec: data
 
-        def converter(data: Any, spec: Any, /) -> Any:
-            return data
-
-    items: dict[Hashable, T] = {}
+    items: dict[Hashable, Any] = {}
 
     for spec in cast(Iterable[Any], specs.itertuples()):
         if (use := spec.xarrayspecs_use) is None:
@@ -286,24 +299,6 @@ def find_last(
     return last(items.values(), default)
 
 
-def is_unambiguous(spec: Any, /) -> bool:
-    """Check if data can be used as is with given specification row.
-
-    Args:
-        spec: Row of the specification DataFrame for the data.
-
-    Returns:
-        ``True`` if none of dims, attrs, and encoding is specified, which means
-        that they do not conflict with those of the data (e.g., DataArray).
-        ``False`` otherwise. The dtype is not checked.
-    """
-    return (
-        spec.xarrayspecs_dims is None
-        and spec.xarrayspecs_attrs is None
-        and spec.xarrayspecs_encoding is None
-    )
-
-
 def last(obj: Reversible[T], default: T, /) -> T:
     """Return the last element of given reversible object.
 
@@ -315,6 +310,27 @@ def last(obj: Reversible[T], default: T, /) -> T:
         Last element if the object is not empty. Default value otherwise.
     """
     return next(reversed(obj), default)
+
+
+def is_unambiguous(spec: Any, /, *, include_dtype: bool = False) -> bool:
+    """Check if data can be used as is with given specification row.
+
+    Args:
+        spec: Row of the specification DataFrame for the data.
+        include_dtype: Whether to check dtype as well.
+
+    Returns:
+        ``True`` if none of dims, attrs, and encoding (and dtype
+        if ``include_dtype`` is ``True``) is specified, which means
+        that they do not conflict with those of the data (e.g., DataArray).
+        ``False`` otherwise.
+    """
+    return (
+        spec.xarrayspecs_dims is None
+        and spec.xarrayspecs_attrs is None
+        and spec.xarrayspecs_encoding is None
+        and (not include_dtype or spec.xarrayspecs_dtype is None)
+    )
 
 
 def to_node_like(data: Any, spec: Any, /) -> xr.Dataset | xr.DataTree:
@@ -331,26 +347,27 @@ def to_node_like(data: Any, spec: Any, /) -> xr.Dataset | xr.DataTree:
         ValueError: Raised if any of dims, dtype, attrs, and encoding is specified,
             because they are only for variables.
     """
-    if is_unambiguous(spec) and spec.xarrayspecs_dtype is None:
+    if is_unambiguous(spec, include_dtype=True):
         return data
+    else:
+        raise ValueError(
+            "Dims, dtype, attrs, and encoding cannot be specified "
+            f"for data to be used as node {spec.xarrayspecs_node!r}."
+        )
 
-    raise ValueError(
-        "Dims, dtype, attrs, and encoding cannot be specified "
-        f"for data to be used as node {spec.xarrayspecs_node!r}."
-    )
 
-
-def to_var_def(data: Any, spec: Any, /) -> VarDef:
-    """Convert given data and specification row to an Xarray variable definition.
+def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
+    """Convert given data and specification row to an Xarray variable-like object.
 
     Args:
         data: Data of the variable.
         spec: Row of the specification DataFrame for the variable.
 
     Returns:
-        Tuple of dims, data, attrs, and encoding of the variable.
-        The data is converted to the specified dtype, if any.
-        Each of dims, attrs, and encoding is ``None`` if it is not specified.
+        Data of the variable (converted to the specified dtype, if any)
+        if none of dims, attrs, and encoding is specified,
+        which lets Xarray infer them from the data (e.g., DataArray).
+        Xarray variable definition with the converted data otherwise.
     """
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
@@ -370,23 +387,7 @@ def to_var_def(data: Any, spec: Any, /) -> VarDef:
         else:
             data = np.asarray(data, dtype=dtype)
 
-    return dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding
-
-
-def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
-    """Convert given data and specification row to an Xarray variable-like object.
-
-    Unlike ``to_var_def``, it lets Xarray infer dims, attrs, and encoding
-    from the data (e.g., DataArray) if none of them is specified.
-
-    Args:
-        data: Data of the variable.
-        spec: Row of the specification DataFrame for the variable.
-
-    Returns:
-        Data of the variable (converted to the specified dtype, if any)
-        if none of dims, attrs, and encoding is specified.
-        Xarray variable definition otherwise.
-    """
-    var_def = to_var_def(data, spec)
-    return var_def[1] if is_unambiguous(spec) else var_def
+    if is_unambiguous(spec):
+        return data
+    else:
+        return VarDef(dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
