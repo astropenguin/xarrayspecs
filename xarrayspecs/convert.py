@@ -88,7 +88,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
         TypeError: Raised if a coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    DataArray = find_last(specs, Use.FACTORY, default=xr.DataArray)
+    DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
 
@@ -99,10 +99,12 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     else:
         dims, data, attrs, encoding = (None, data_var, None, None)
 
+    encoding = last(find(specs, Use.ENCODING).values(), encoding)
+
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(find_last(specs, Use.ENCODING, default=encoding) or {})
-    da.name = find_last(specs, Use.NAME, default=da.name)
+    da.encoding.update(encoding or {})
+    da.name = last(find(specs, Use.NAME).values(), da.name)
     return da
 
 
@@ -119,13 +121,14 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             although any of its dims, attrs, and encoding is specified.
     """
-    Dataset = find_last(specs, Use.FACTORY, default=xr.Dataset)
+    Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    ds.encoding.update(find_last(specs, Use.ENCODING) or {})
+    ds.encoding.update(encoding or {})
     return ds
 
 
@@ -151,15 +154,16 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
             or any of its dims, dtype, attrs, and encoding is specified.
     """
     tree_specs = specs[specs["xarrayspecs_node"].isna()]
-    DataTree = find_last(tree_specs, Use.FACTORY, default=xr.DataTree)
+    DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
+    encoding = last(find(tree_specs, Use.ENCODING).values(), None)
     nodes: dict[str, xr.Dataset | xr.DataTree] = {}
 
     for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
         nodes[path] = to_node(node_specs)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(find_last(tree_specs, Use.ENCODING) or {})
-    dt.name = find_last(tree_specs, Use.NAME, default=dt.name)
+    dt.encoding.update(encoding or {})
+    dt.name = last(find(tree_specs, Use.NAME).values(), dt.name)
     return dt
 
 
@@ -193,7 +197,8 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
             f"together with other uses for the same node {path!r}."
         )
 
-    return find_last(specs, Use.NODE, converter=to_node_like)
+    nodes = find(specs, Use.NODE, converter=to_node_like)
+    return last(nodes.values(), xr.Dataset())
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
@@ -279,34 +284,6 @@ def find(
                 items[name] = converter(data, spec)
 
     return items
-
-
-def find_last(
-    specs: pd.DataFrame,
-    use_scalar: Use,
-    use_mapping: Use | None = None,
-    /,
-    *,
-    converter: Callable[[Any, Any], T] = as_is,
-    default: Any = None,
-) -> T | Any:
-    """Find the last data with given Xarray use(s) in given specification DataFrame.
-
-    Args:
-        specs: Specification DataFrame to search.
-        use_scalar: Xarray use of rows that have single data.
-        use_mapping: Xarray use of rows that have a mapping of names to data.
-            See ``find`` for details.
-        converter: Function that takes data and the specification row
-            and returns converted data. By default, the data is returned as is.
-        default: Default value for when no data is found.
-
-    Returns:
-        Last (converted) data if found (even if it is ``None``).
-        Default value otherwise.
-    """
-    items = find(specs, use_scalar, use_mapping, converter=converter)
-    return last(items.values(), default)
 
 
 def last(obj: Reversible[T], default: T, /) -> T:
