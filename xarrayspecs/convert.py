@@ -69,8 +69,8 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
             although any of its dims, attrs, and encoding is specified.
     """
     DataArray = find_last(specs, Use.FACTORY, default=xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_def)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_def)
 
     name, (dims, data, attrs, encoding) = last(
         data_vars.items(),
@@ -98,8 +98,8 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
             although any of its dims, attrs, and encoding is specified.
     """
     Dataset = find_last(specs, Use.FACTORY, default=xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, to_var_like)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, to_var_like)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
@@ -174,7 +174,7 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | xr.DataTree:
             f"together with other uses for the same node {path!r}."
         )
 
-    node = find_last(specs, Use.NODE, None, to_var_like)
+    node = find_last(specs, Use.NODE, converter=to_var_like)
 
     if not isinstance(node, (xr.Dataset, xr.DataTree)):
         raise TypeError(
@@ -221,8 +221,9 @@ def find(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
-    converter: Callable[[Any, Any], T] = lambda data, spec: data,
     /,
+    *,
+    converter: Callable[[Any, Any], T] | None = None,
 ) -> dict[Hashable, T]:
     """Find data with given Xarray use(s) in given specification DataFrame.
 
@@ -235,12 +236,17 @@ def find(
             If it is ``None``, no such rows are searched for.
             Rows whose mapping is ``None`` are ignored.
         converter: Function that takes data and the specification row
-            and returns converted data. By default, the data is returned as is.
+            and returns converted data. If it is ``None``, the data is returned as is.
 
     Returns:
         Dictionary of names to (converted) data.
         If a name is duplicated, the last data is used.
     """
+    if converter is None:
+
+        def converter(data: Any, spec: Any, /) -> Any:
+            return data
+
     items: dict[Hashable, T] = {}
 
     for spec in cast(Iterable[Any], specs.itertuples()):
@@ -260,9 +266,9 @@ def find_last(
     specs: pd.DataFrame,
     use_scalar: Use,
     use_mapping: Use | None = None,
-    converter: Callable[[Any, Any], Any] = lambda data, spec: data,
     /,
     *,
+    converter: Callable[[Any, Any], Any] | None = None,
     default: Any = None,
 ) -> Any:
     """Find the last data with given Xarray use(s) in given specification DataFrame.
@@ -273,14 +279,14 @@ def find_last(
         use_mapping: Xarray use of rows that have a mapping of names to data.
             See ``find`` for details.
         converter: Function that takes data and the specification row
-            and returns converted data. By default, the data is returned as is.
+            and returns converted data. If it is ``None``, the data is returned as is.
         default: Default value for when no data is found.
 
     Returns:
         Last (converted) data if found (even if it is ``None``).
         Default value otherwise.
     """
-    items = find(specs, use_scalar, use_mapping, converter)
+    items = find(specs, use_scalar, use_mapping, converter=converter)
     return last(items.values(), default)
 
 
@@ -358,5 +364,5 @@ def to_var_like(data: Any, spec: Any, /) -> Any:
 
     if dims is None and attrs is None and encoding is None:
         return data
-
-    return var_def
+    else:
+        return var_def
