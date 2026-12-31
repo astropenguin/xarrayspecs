@@ -223,9 +223,9 @@ Group: /
 
 ### Broadcasting Scalars
 
-By default, an error is raised if a scalar is given to a data variable or coordinate that has dimensions.
+By default, a scalar given to a data variable or coordinate that has dimensions is an error in most cases.
 You can broadcast it to the dimensions by `xs.broadcast(True)`, which is useful for default values.
-The sizes of the dimensions are taken from the other data variables and coordinates.
+The sizes of the dimensions are determined by Xarray from the other data variables and coordinates.
 If any of them is unknown, an error is raised.
 
 ```python

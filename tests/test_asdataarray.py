@@ -375,6 +375,37 @@ def test_asdataarray_with_scalar_and_unknown_size() -> None:
         TempWithScalars.new(1.0, lat=[0, 1, 2])
 
 
+def test_asdataarray_with_scalar_and_dataarray_coords() -> None:
+    @dataclass
+    class TempWithCoords(xs.AsDataArray):
+        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+        coords: Annotated[Any, xs.use("coords")]
+        flag: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
+
+    # coordinates are not aligned with each other or with the data
+    a = xr.DataArray([1.0, 2.0], {"lat": [0, 1]}, ["lat"])
+    b = xr.DataArray([1.0, 2.0], {"lat": [1, 2]}, ["lat"])
+
+    for temp in (0.0, [0.0, 0.0]):
+        da = TempWithCoords.new(temp, {"a": a, "b": b})
+        assert da.equals(
+            xr.DataArray(
+                [0.0, 0.0],
+                {name: ("lat", [1.0, 2.0]) for name in "ab"}
+                | {"flag": ("lat", [0, 0])},
+                ["lat"],
+            )
+        )
+
+    with raises(ValueError):
+        TempWithCoords.new([0.0, 0.0], {"a": a[:1]})
+
+
+def test_asdataarray_with_scalar_and_mismatched_dims() -> None:
+    with raises(ValueError, match="number of dimensions"):
+        TempWithScalars.new(np.ones(3))
+
+
 def test_asdataarray_with_unused_scalar_data() -> None:
     @dataclass
     class TempWithUnusedData(xs.AsDataArray):

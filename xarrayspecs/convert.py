@@ -3,7 +3,7 @@
 __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 
 # standard library
-from collections.abc import Callable, Hashable, Iterable, Reversible
+from collections.abc import Callable, Hashable, Iterable, Mapping, Reversible
 from enum import Enum
 from typing import Any, NamedTuple, TypeVar, cast, get_args, get_origin
 
@@ -99,7 +99,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
 
     data_vars = dict([last(data_vars.items(), (None, None))])
-    coords, data_vars = broadcast_scalars(coords, data_vars)
+    coords, data_vars = broadcast_scalars(coords, data_vars, get_dataarray_sizes)
     name, data_var = last(data_vars.items(), (None, None))
 
     if isinstance(data_var, VarDef):
@@ -134,7 +134,7 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
-    coords, data_vars = broadcast_scalars(coords, data_vars)
+    coords, data_vars = broadcast_scalars(coords, data_vars, get_dataset_sizes)
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
@@ -251,6 +251,10 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
 def broadcast_scalars(
     coords: dict[Hashable, Any],
     data_vars: dict[Hashable, Any],
+    get_sizes: Callable[
+        [dict[Hashable, Any], dict[Hashable, Any]],
+        Mapping[Hashable, int],
+    ],
     /,
 ) -> tuple[dict[Hashable, Any], dict[Hashable, Any]]:
     """Broadcast scalars in given coordinates and data variables to their dims.
@@ -258,6 +262,9 @@ def broadcast_scalars(
     Args:
         coords: Dictionary of names to coordinates created by ``to_var_like``.
         data_vars: Dictionary of names to data variables created by ``to_var_like``.
+        get_sizes: Function that takes the coordinates and data variables
+            except ``ScalarDef``, and returns the sizes of the Xarray object
+            created from them. It is only called if there is any ``ScalarDef``.
 
     Returns:
         Coordinates and data variables, where each ``ScalarDef`` is replaced
@@ -265,40 +272,92 @@ def broadcast_scalars(
 
     Raises:
         ValueError: Raised if the size of any dim of a scalar is unknown.
-            The sizes are taken from those that have dims or are DataArrays.
     """
-    variables = [*coords.values(), *data_vars.values()]
 
-    if not any(isinstance(var, ScalarDef) for var in variables):
+    def drop(variables: dict[Hashable, Any], /) -> dict[Hashable, Any]:
+        return {
+            name: var
+            for name, var in variables.items()
+            if not isinstance(var, ScalarDef)
+        }
+
+    def fill(variables: dict[Hashable, Any], /) -> dict[Hashable, Any]:
+        filled = variables.copy()
+
+        for name, var in variables.items():
+            if not isinstance(var, ScalarDef):
+                continue
+
+            dims = var.dims or ()
+
+            if unknown := [dim for dim in dims if dim not in sizes]:
+                raise ValueError(
+                    f"Scalar of {name!r} cannot be broadcast "
+                    f"because sizes of dims {unknown!r} are unknown."
+                )
+
+            data = np.full([sizes[dim] for dim in dims], var.data)
+            filled[name] = VarDef(dims, data, var.attrs, var.encoding)
+
+        return filled
+
+    fixed_coords, fixed_data_vars = drop(coords), drop(data_vars)
+
+    if len(fixed_coords) == len(coords) and len(fixed_data_vars) == len(data_vars):
         return coords, data_vars
+
+    sizes = get_sizes(fixed_coords, fixed_data_vars)
+    return fill(coords), fill(data_vars)
+
+
+def get_dataarray_sizes(
+    coords: dict[Hashable, Any],
+    data_vars: dict[Hashable, Any],
+    /,
+) -> Mapping[Hashable, int]:
+    """Return the sizes of a DataArray created from given variables.
+
+    Args:
+        coords: Dictionary of names to coordinates created by ``to_var_like``.
+        data_vars: Dictionary of a name to the data variable created by
+            ``to_var_like``. It is empty if the data is a scalar to be broadcast.
+
+    Returns:
+        Sizes of the data, which the coordinates must match,
+        because a DataArray does not align them with the data.
+        Sizes of the coordinates if the data is a scalar to be broadcast.
+    """
+    for var in data_vars.values():
+        if isinstance(var, VarDef):
+            return xr.DataArray(var.data, dims=var.dims).sizes
+        else:
+            return xr.DataArray(var).sizes
 
     sizes: dict[Hashable, int] = {}
 
-    for var in variables:
-        if isinstance(var, ScalarDef):
-            continue
-        elif isinstance(var, (xr.DataArray, xr.Variable)):
-            sizes.update(var.sizes)
-        elif isinstance(var, VarDef) and var.dims is not None:
-            sizes.update(zip(var.dims, np.shape(var.data)))
+    # get them one by one because a Dataset aligns the coordinates with each other
+    for name, var in coords.items():
+        sizes.update(xr.Dataset(coords={name: var}).sizes)
 
-    def fill(name: Hashable, var: Any, /) -> Any:
-        if not isinstance(var, ScalarDef):
-            return var
+    return sizes
 
-        if unknown := [dim for dim in var.dims or () if dim not in sizes]:
-            raise ValueError(
-                f"Scalar of {name!r} cannot be broadcast "
-                f"because sizes of dims {unknown!r} are unknown."
-            )
 
-        shape = [sizes[dim] for dim in var.dims or ()]
-        return VarDef(var.dims, np.full(shape, var.data), var.attrs, var.encoding)
+def get_dataset_sizes(
+    coords: dict[Hashable, Any],
+    data_vars: dict[Hashable, Any],
+    /,
+) -> Mapping[Hashable, int]:
+    """Return the sizes of a Dataset created from given variables.
 
-    return (
-        {name: fill(name, var) for name, var in coords.items()},
-        {name: fill(name, var) for name, var in data_vars.items()},
-    )
+    Args:
+        coords: Dictionary of names to coordinates created by ``to_var_like``.
+        data_vars: Dictionary of names to data variables created by ``to_var_like``.
+
+    Returns:
+        Sizes of the Dataset. They may be different from those of each variable,
+        because a Dataset aligns DataArrays by their indexes.
+    """
+    return xr.Dataset(data_vars, coords).sizes
 
 
 def as_is(data: Any, spec: Any, /) -> Any:

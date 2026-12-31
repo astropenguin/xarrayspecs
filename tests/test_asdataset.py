@@ -389,3 +389,37 @@ def test_asdataset_with_ambiguous_scalar_dataarray() -> None:
 
     with raises(TypeError):
         WeatherWithScalars.new(temp, humid=xr.DataArray(0.5))
+
+
+def test_asdataset_with_scalar_and_alignment() -> None:
+    @dataclass
+    class WeatherWithAlignment(xs.AsDataset):
+        temp: Annotated[Any, xs.use("data")]
+        wind: Annotated[Any, xs.use("data")]
+        humid: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+        coords: Annotated[Any, xs.use("coords")] = None
+
+    temp = xr.DataArray([1.0, 2.0], {"lat": [0, 1]}, ["lat"])
+    wind = xr.DataArray([1.0, 2.0], {"lat": [1, 2]}, ["lat"])
+
+    # data variables are aligned with each other
+    ds = WeatherWithAlignment.new(temp, wind, 0.5)
+    assert ds.sizes == {"lat": 3}
+    assert ds.humid.identical(
+        xr.DataArray([0.5] * 3, {"lat": [0, 1, 2]}, ["lat"], name="humid")
+    )
+
+    # data variables are aligned with the coordinate
+    ds = WeatherWithAlignment.new(temp, wind, 0.5, {"lat": temp.lat[:1]})
+    assert ds.sizes == {"lat": 1}
+    assert ds.humid.shape == (1,)
+
+
+def test_asdataset_with_scalar_and_mismatched_dims() -> None:
+    @dataclass
+    class WeatherWithMismatch(xs.AsDataset):
+        temp: xs.Data[tuple[Lon, Lat], Any]
+        humid: Annotated[xs.Data[Lon, Any], xs.broadcast(True)] = 0.5
+
+    with raises(ValueError, match="'temp'"):
+        WeatherWithMismatch.new(np.ones(3))
