@@ -415,6 +415,24 @@ def test_asdataset_with_scalar_and_alignment() -> None:
     assert ds.humid.shape == (1,)
 
 
+def test_asdataset_with_scalar_coord_and_dataarray() -> None:
+    @dataclass
+    class WeatherWithScalarCoord(xs.AsDataset):
+        temp: Annotated[Any, xs.use("data")]
+        lat: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
+
+    # the data variable is not aligned with the scalar coordinate
+    temp = xr.DataArray([1.0, 2.0], {"lat": [0, 1]}, ["lat"])
+    assert WeatherWithScalarCoord.new(temp).identical(
+        xr.Dataset({"temp": ("lat", [1.0, 2.0])}, {"lat": [0, 0]})
+    )
+
+
+def test_asdataset_with_scalar_and_unknown_size() -> None:
+    with raises(ValueError, match="'lat'.*unknown"):
+        WeatherWithScalars.new(1.0)
+
+
 def test_asdataset_with_scalar_and_mismatched_dims() -> None:
     @dataclass
     class WeatherWithMismatch(xs.AsDataset):

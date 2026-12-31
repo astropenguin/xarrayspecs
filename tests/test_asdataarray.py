@@ -187,9 +187,9 @@ class TempWithUnusedFields(xs.AsDataArray):
 
 @dataclass
 class TempWithScalars(xs.AsDataArray):
-    """DataArray specifications whose scalars are broadcast."""
+    """DataArray specifications whose scalar coordinates are broadcast."""
 
-    temp: Annotated[xs.Data[tuple[Lon, Lat], Any], xs.broadcast(True)]
+    temp: xs.Data[tuple[Lon, Lat], Any]
     lat: Annotated[xs.Coord[Lat, np.float64], xs.broadcast(True)] = 0
     lon: Annotated[xs.Coord[Lon, Any], xs.broadcast(True)] = 0
     flag: Annotated[
@@ -364,71 +364,35 @@ def test_asdataarray_with_scalar_coords() -> None:
     assert da.lat.dtype == np.float64
 
 
-def test_asdataarray_with_scalar_data() -> None:
-    da = TempWithScalars.new(1.0, lat=[0, 1, 2], lon=[3, 4])
-    assert da.sizes == {"lon": 2, "lat": 3}
-    assert (da == 1.0).all()
-
-
-def test_asdataarray_with_scalar_and_unknown_size() -> None:
-    with raises(ValueError, match="'lon'.*unknown"):
-        TempWithScalars.new(1.0, lat=[0, 1, 2])
-
-
-def test_asdataarray_with_scalar_and_dataarray_coords() -> None:
+def test_asdataarray_with_scalar_coord_and_dataarray() -> None:
     @dataclass
-    class TempWithCoords(xs.AsDataArray):
-        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
-        coords: Annotated[Any, xs.use("coords")]
-        flag: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
-
-    # coordinates are not aligned with each other or with the data
-    a = xr.DataArray([1.0, 2.0], {"lat": [0, 1]}, ["lat"])
-    b = xr.DataArray([1.0, 2.0], {"lat": [1, 2]}, ["lat"])
-
-    for temp in (0.0, [0.0, 0.0]):
-        da = TempWithCoords.new(temp, {"a": a, "b": b})
-        assert da.equals(
-            xr.DataArray(
-                [0.0, 0.0],
-                {name: ("lat", [1.0, 2.0]) for name in "ab"}
-                | {"flag": ("lat", [0, 0])},
-                ["lat"],
-            )
-        )
-
-    with raises(ValueError):
-        TempWithCoords.new([0.0, 0.0], {"a": a[:1]})
-
-
-def test_asdataarray_with_scalar_and_mismatched_dims() -> None:
-    with raises(ValueError, match="number of dimensions"):
-        TempWithScalars.new(np.ones(3))
-
-
-def test_asdataarray_with_unused_scalar_data() -> None:
-    @dataclass
-    class TempWithUnusedData(xs.AsDataArray):
-        unused: Annotated[xs.Data[Lon, Any], xs.broadcast(True)]
-        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+    class TempWithScalarCoord(xs.AsDataArray):
+        temp: Annotated[Any, xs.use("data")]
         lat: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
 
-    # the unused scalar is ignored even if its size is unknown
-    da = TempWithUnusedData.new(0.0, [1.0, 2.0])
-    assert da.identical(
-        xr.DataArray([1.0, 2.0], {"lat": [0, 0]}, ["lat"], name="temp"),
+    # other coordinates of the data are kept, and the data is not aligned
+    lon = ("lat", [2, 3])
+    temp = xr.DataArray([1.0, 2.0], {"lat": [0, 1], "lon": lon}, ["lat"])
+    assert TempWithScalarCoord.new(temp).identical(
+        xr.DataArray([1.0, 2.0], {"lat": [0, 0], "lon": lon}, ["lat"], name="temp")
     )
 
 
-def test_asdataarray_with_scalar_and_unused_size() -> None:
+def test_asdataarray_with_scalar_coord_and_unknown_size() -> None:
     @dataclass
-    class TempWithUnusedSize(xs.AsDataArray):
-        unused: xs.Data[Lat, Any]
-        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+    class TempWithUnknownSize(xs.AsDataArray):
+        unused: xs.Data[Lon, Any]
+        temp: xs.Data[Lat, Any]
+        lon: Annotated[xs.Coord[Lon, Any], xs.broadcast(True)] = 0
 
     # the size of the unused data is not used
-    with raises(ValueError, match="'lat'.*unknown"):
-        TempWithUnusedSize.new([1.0, 2.0], 0.0)
+    with raises(ValueError, match="'lon'.*unknown"):
+        TempWithUnknownSize.new([1.0, 2.0], [1.0, 2.0])
+
+
+def test_asdataarray_with_scalar_coord_and_mismatched_dims() -> None:
+    with raises(ValueError, match="number of dimensions"):
+        TempWithScalars.new(np.ones(3))
 
 
 @mark.parametrize("specs", [[], [xs.broadcast()], [xs.broadcast(False)]])
