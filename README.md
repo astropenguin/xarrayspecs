@@ -227,7 +227,6 @@ By default, a scalar given to a coordinate or data variable that has dimensions 
 You can broadcast it to the dimensions by `xs.broadcast(True)`, which is useful for default values.
 The sizes of the dimensions are those of the Xarray object created without the scalars.
 If any of them is unknown, an error is raised.
-Note that the data of a DataArray are not broadcast because they determine the sizes.
 
 ```python
 @dataclass

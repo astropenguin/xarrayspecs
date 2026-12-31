@@ -83,7 +83,6 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     Args:
         specs: Specification DataFrame created by ``to_specframe``.
             If it has multiple data variables, only the last one is used.
-            It is given to Xarray as is even if it is a scalar to be broadcast.
 
     Returns:
         Xarray DataArray created from the specification DataFrame.
@@ -99,6 +98,10 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
     name, data_var = last(data_vars.items(), (None, None))
+
+    if isinstance(data_var, ScalarDef):
+        sizes = xr.Dataset(coords=no_scalar(coords)).sizes
+        data_var = broadcast({name: data_var}, sizes)[name]
 
     if isinstance(data_var, VarDef):
         dims, data, attrs, encoding = data_var

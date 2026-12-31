@@ -364,6 +364,35 @@ def test_asdataarray_with_scalar_coords() -> None:
     assert da.lat.dtype == np.float64
 
 
+@mark.parametrize("dtype", [Any, np.float32])
+def test_asdataarray_with_scalar_data(dtype: Any) -> None:
+    @dataclass
+    class TempWithScalarData(xs.AsDataArray):
+        temp: Annotated[
+            xs.Data[tuple[Lon, Lat], Any],
+            xs.dtype(dtype),
+            xs.broadcast(True),
+        ]
+        lat: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)]
+        lon: Annotated[xs.Coord[Lon, Any], xs.broadcast(True)]
+        flag: Annotated[xs.Coord[Lon, Any], xs.broadcast(True)] = "good"
+
+    # sizes are taken from the coordinates
+    da = TempWithScalarData.new(0, [0, 1, 2], [3, 4])
+    assert da.dtype == (np.asarray(0).dtype if dtype is Any else dtype)
+    assert da.identical(
+        xr.DataArray(
+            np.zeros((2, 3)),
+            {"lat": [0, 1, 2], "lon": [3, 4], "flag": ("lon", ["good", "good"])},
+            ["lon", "lat"],
+            name="temp",
+        )
+    )
+
+    with raises(ValueError, match="'lat'.*unknown"):
+        TempWithScalarData.new(0, 0, [3, 4])
+
+
 def test_asdataarray_with_scalar_coord_and_dataarray() -> None:
     @dataclass
     class TempWithScalarCoord(xs.AsDataArray):
