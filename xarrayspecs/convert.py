@@ -111,7 +111,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     encoding = last(find(specs, Use.ENCODING).values(), encoding)
 
     da = DataArray(data, no_scalar(coords) or None, dims, name, attrs)
-    da.coords.update(broadcast(coords, da.sizes))
+    da.coords.update(broadcast(scalar_only(coords), da.sizes))
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     da.encoding.update(encoding or {})
     da.name = last(find(specs, Use.NAME).values(), da.name)
@@ -139,8 +139,8 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(no_scalar(data_vars) or None, no_scalar(coords) or None)
-    ds.coords.update(broadcast(coords, ds.sizes))
-    ds.update(broadcast(data_vars, ds.sizes))
+    ds.coords.update(broadcast(scalar_only(coords), ds.sizes))
+    ds.update(broadcast(scalar_only(data_vars), ds.sizes))
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     ds.encoding.update(encoding or {})
     return ds
@@ -265,30 +265,27 @@ def as_is(data: Any, spec: Any, /) -> Any:
 
 
 def broadcast(
-    var_likes: dict[Hashable, Any],
+    scalars: dict[Hashable, ScalarDef],
     sizes: Mapping[Hashable, int],
     /,
 ) -> dict[Hashable, VarDef]:
-    """Broadcast scalars in given variable-like objects to their dims.
+    """Broadcast given scalars to their dims.
 
     Args:
-        var_likes: Dictionary of names to objects created by ``to_var_like``.
+        scalars: Dictionary of names to scalars to be broadcast.
         sizes: Sizes of dims of the Xarray object created without the scalars.
 
     Returns:
-        Dictionary of names to variable definitions whose data are arrays
-        filled with the scalars. Those except ``ScalarDef`` are not included.
+        Dictionary of names to variable definitions
+        whose data are arrays filled with the scalars.
 
     Raises:
         ValueError: Raised if the size of any dim of a scalar is unknown.
     """
-    broadcasted: dict[Hashable, VarDef] = {}
+    result: dict[Hashable, VarDef] = {}
 
-    for name, var_like in var_likes.items():
-        if not isinstance(var_like, ScalarDef):
-            continue
-
-        dims = var_like.dims or ()
+    for name, (dims, data, attrs, encoding) in scalars.items():
+        dims = dims or ()
 
         if unknown := [dim for dim in dims if dim not in sizes]:
             raise ValueError(
@@ -296,10 +293,10 @@ def broadcast(
                 f"because sizes of dims {unknown!r} are unknown."
             )
 
-        data = np.full([sizes[dim] for dim in dims], var_like.data)
-        broadcasted[name] = VarDef(dims, data, var_like.attrs, var_like.encoding)
+        data = np.full([sizes[dim] for dim in dims], data)
+        result[name] = VarDef(dims, data, attrs, encoding)
 
-    return broadcasted
+    return result
 
 
 def find(
@@ -371,6 +368,22 @@ def no_scalar(var_likes: dict[Hashable, Any], /) -> dict[Hashable, Any]:
         name: var_like
         for name, var_like in var_likes.items()
         if not isinstance(var_like, ScalarDef)
+    }
+
+
+def scalar_only(var_likes: dict[Hashable, Any], /) -> dict[Hashable, ScalarDef]:
+    """Return only scalars to be broadcast in given variable-like objects.
+
+    Args:
+        var_likes: Dictionary of names to objects created by ``to_var_like``.
+
+    Returns:
+        Dictionary of names to ``ScalarDef`` in the objects.
+    """
+    return {
+        name: var_like
+        for name, var_like in var_likes.items()
+        if isinstance(var_like, ScalarDef)
     }
 
 
