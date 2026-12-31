@@ -111,7 +111,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     encoding = last(find(specs, Use.ENCODING).values(), encoding)
 
     da = DataArray(data, no_scalar(coords) or None, dims, name, attrs)
-    da.coords.update(broadcast(scalar_only(coords), da.sizes))
+    da.coords.update(broadcast(only_scalar(coords), da.sizes))
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     da.encoding.update(encoding or {})
     da.name = last(find(specs, Use.NAME).values(), da.name)
@@ -139,8 +139,8 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(no_scalar(data_vars) or None, no_scalar(coords) or None)
-    ds.coords.update(broadcast(scalar_only(coords), ds.sizes))
-    ds.update(broadcast(scalar_only(data_vars), ds.sizes))
+    ds.coords.update(broadcast(only_scalar(coords), ds.sizes))
+    ds.update(broadcast(only_scalar(data_vars), ds.sizes))
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
     ds.encoding.update(encoding or {})
     return ds
@@ -371,7 +371,7 @@ def no_scalar(var_likes: dict[Hashable, Any], /) -> dict[Hashable, Any]:
     }
 
 
-def scalar_only(var_likes: dict[Hashable, Any], /) -> dict[Hashable, ScalarDef]:
+def only_scalar(var_likes: dict[Hashable, Any], /) -> dict[Hashable, ScalarDef]:
     """Return only scalars to be broadcast in given variable-like objects.
 
     Args:
