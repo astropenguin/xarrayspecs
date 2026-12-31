@@ -97,6 +97,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    data_vars = dict([*data_vars.items()][-1:])  # ignore those except the last one
     coords, data_vars = broadcast_scalars(coords, data_vars)
     name, data_var = last(data_vars.items(), (None, None))
 

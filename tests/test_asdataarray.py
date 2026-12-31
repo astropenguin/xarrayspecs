@@ -375,6 +375,31 @@ def test_asdataarray_with_scalar_and_unknown_size() -> None:
         TempWithScalars.new(1.0, lat=[0, 1, 2])
 
 
+def test_asdataarray_with_unused_scalar_data() -> None:
+    @dataclass
+    class TempWithUnusedData(xs.AsDataArray):
+        unused: Annotated[xs.Data[Lon, Any], xs.broadcast(True)]
+        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+        lat: Annotated[xs.Coord[Lat, Any], xs.broadcast(True)] = 0
+
+    # the unused scalar is ignored even if its size is unknown
+    da = TempWithUnusedData.new(0.0, [1.0, 2.0])
+    assert da.identical(
+        xr.DataArray([1.0, 2.0], {"lat": [0, 0]}, ["lat"], name="temp"),
+    )
+
+
+def test_asdataarray_with_scalar_and_unused_size() -> None:
+    @dataclass
+    class TempWithUnusedSize(xs.AsDataArray):
+        unused: xs.Data[Lat, Any]
+        temp: Annotated[xs.Data[Lat, Any], xs.broadcast(True)]
+
+    # the size of the unused data is not used
+    with raises(ValueError, match="'lat'.*unknown"):
+        TempWithUnusedSize.new([1.0, 2.0], 0.0)
+
+
 @mark.parametrize("specs", [[], [xs.broadcast()], [xs.broadcast(False)]])
 def test_asdataarray_without_broadcast(specs: Any) -> None:
     @dataclass
