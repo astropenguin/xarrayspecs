@@ -97,9 +97,8 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    coords, data_vars = broadcast_scalars(coords, data_vars)
     name, data_var = last(data_vars.items(), (None, None))
-    coords, data_vars = broadcast_scalars(coords, {name: data_var})
-    data_var = data_vars[name]
 
     if isinstance(data_var, VarDef):
         dims, data, attrs, encoding = data_var
@@ -427,6 +426,9 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
         Xarray variable definition with the converted data otherwise.
         If the data is a scalar to be broadcast, it is ``ScalarDef``.
     """
+    # check before the dtype conversion, which makes a scalar a 0-d array
+    to_broadcast = spec.xarrayspecs_broadcast and is_scalar(data)
+
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)
@@ -450,12 +452,7 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
 
     args = (dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
 
-    if (
-        spec.xarrayspecs_broadcast
-        and dims
-        and not isinstance(data, (xr.DataArray, xr.Variable))
-        and np.ndim(data) == 0
-    ):
+    if dims and to_broadcast:
         return ScalarDef(*args)
     else:
         return VarDef(*args)
