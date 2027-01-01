@@ -384,11 +384,25 @@ def test_asdataset_with_scalars() -> None:
     )
 
 
-def test_asdataset_with_ambiguous_scalar_dataarray() -> None:
+@mark.parametrize(
+    "humid",
+    [
+        0.5,
+        np.float64(0.5),
+        np.array(0.5),
+        xr.DataArray(0.5, {"lat": 0}, attrs={"units": "%"}),
+        xr.Variable((), 0.5),
+        {"a": 0.5},
+    ],
+)
+def test_asdataset_with_scalar_like_data(humid: Any) -> None:
     temp = xr.DataArray(np.ones((2, 3)), dims=("lon", "lat"))
+    ds = WeatherWithScalars.new(temp, humid)
+    value = humid if isinstance(humid, dict) else 0.5
 
-    with raises(TypeError):
-        WeatherWithScalars.new(temp, humid=xr.DataArray(0.5))
+    assert ds.humid.shape == (2, 3)
+    assert ds.humid.attrs == {}
+    assert all(item == value for item in ds.humid.values.flat)
 
 
 def test_asdataset_with_scalar_and_alignment() -> None:

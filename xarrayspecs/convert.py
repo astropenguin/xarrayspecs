@@ -445,9 +445,6 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
         Xarray variable definition with the converted data otherwise.
         If the data is a scalar to be broadcast, it is ``ScalarDef``.
     """
-    # check before the dtype conversion, which makes a scalar a 0-d array
-    to_broadcast = spec.xarrayspecs_broadcast and is_scalar(data)
-
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)
@@ -466,12 +463,12 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
         else:
             data = np.asarray(data, dtype=dtype)
 
-    if is_unambiguous(spec):
+    if is_unambiguous(spec, include_dtype=False):
         return data
 
     args = (dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
 
-    if dims and to_broadcast:
+    if spec.xarrayspecs_broadcast and dims and np.ndim(data) == 0:
         return ScalarDef(*args)
     else:
         return VarDef(*args)

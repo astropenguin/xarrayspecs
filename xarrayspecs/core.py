@@ -279,7 +279,8 @@ def broadcast(broadcast: bool | None = None, /) -> ts.Spec:
             If the size of any dim is unknown, an error is raised.
             If it is ``False`` or ``None``, a scalar is given to Xarray as is,
             which raises an error in most cases if one or more dims are specified.
-            Arrays (even 0-d ones) and DataArrays are never broadcast.
+            Any 0-d data is regarded as a scalar. If it is a DataArray,
+            only its value is used (i.e., coordinates, attrs, and so on are ignored).
 
     Returns:
         Type specification for broadcasting a data variable or coordinate.
