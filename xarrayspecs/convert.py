@@ -226,7 +226,7 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
     return specs.assign(xarrayspecs_name=specs.xarrayspecs_name.fillna(index))
 
 
-def as_is(data: Any, spec: Any, /) -> Any:
+def to_asis(data: Any, spec: Any, /) -> Any:
     """Return given data as is.
 
     Args:
@@ -245,7 +245,7 @@ def find(
     use_mapping: Use | None = None,
     /,
     *,
-    converter: Callable[[Any, Any], T] = as_is,
+    converter: Callable[[Any, Any], T] = to_asis,
 ) -> dict[Hashable, T]:
     """Find data with given Xarray use(s) in given specification DataFrame.
 
@@ -305,15 +305,15 @@ def to_var(data: Any, spec: Any, /) -> VarDef | Any:
     Returns:
         Data of the variable as is if it is specified to be used as is.
         In this case, dims, dtype, attrs, and encoding are ignored.
-        Xarray variable definition created by ``to_var_def`` otherwise.
+        Xarray variable definition created by ``to_vardef`` otherwise.
     """
     if spec.xarrayspecs_asis:
-        return as_is(data, spec)
+        return to_asis(data, spec)
     else:
-        return to_var_def(data, spec)
+        return to_vardef(data, spec)
 
 
-def to_var_def(data: Any, spec: Any, /) -> VarDef:
+def to_vardef(data: Any, spec: Any, /) -> VarDef:
     """Convert given data and specification row to an Xarray variable definition.
 
     Args:
