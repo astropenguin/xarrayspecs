@@ -95,12 +95,13 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
 
     if isinstance(data_var, VarDef):
         dims, data, attrs, encoding = data_var
+        encoding = encoding or {}
     else:
-        dims, data, attrs, encoding = None, data_var, None, None
+        dims, data, attrs, encoding = None, data_var, None, {}
 
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}) or {})
+    da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding) or {})
     da.name = last(find(specs, Use.NAME).values(), da.name)
     return da
 
