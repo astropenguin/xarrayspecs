@@ -148,18 +148,18 @@ class Weather4(BaseModel, xs.AsDataset):
 
 
 @dataclass
-class WeatherWithUseOnly(xs.AsDataset):
-    """Dataset specifications with fields that have use only."""
+class WeatherWithAsis(xs.AsDataset):
+    """Dataset specifications with fields that are used as is."""
 
-    temp: Annotated[Any, xs.use("data")]
-    lat: Annotated[Any, xs.use("coord")]
+    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
+    lat: Annotated[Any, xs.use("coord"), xs.asis(True)]
 
 
 @dataclass
-class WeatherWithDataDtype(xs.AsDataset):
-    """Dataset specifications with dtype of a data variable."""
+class WeatherWithUseOnly(xs.AsDataset):
+    """Dataset specifications with a data variable that has use only."""
 
-    temp: Annotated[Any, xs.use("data"), xs.dtype(np.float32)]
+    temp: Annotated[Any, xs.use("data")]
 
 
 @dataclass
@@ -276,19 +276,32 @@ def test_asdataset_with_dataarray() -> None:
         coords={"lon": lon},
         attrs={"units": "K"},
     )
-    ds = WeatherWithUseOnly.new(temp, lat)
+    ds = WeatherWithAsis.new(temp, lat)
     xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
     assert ds.temp.dims == ("lon", "lat")
     assert ds.temp.attrs == {"units": "K"}
     assert set(ds.coords) == {"lat", "lon"}
 
 
-def test_asdataset_with_dataarray_and_dtype() -> None:
-    temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
-    ds = WeatherWithDataDtype.new(temp)
-    xr.testing.assert_identical(ds.temp, temp.astype(np.float32).rename("temp"))
-    assert ds.temp.dtype == np.float32
-    assert temp.dtype == np.float64
+def test_asdataset_with_dataarray_and_ignored_specs() -> None:
+    @dataclass
+    class WeatherWithIgnoredSpecs(xs.AsDataset):
+        temp: Annotated[
+            Annotated[
+                Any,
+                xs.use("data"),
+                xs.dims("lon", "lat"),
+                xs.dtype(np.float64),
+                xs.attrs(units="K"),
+                xs.encoding(dtype="int16"),
+            ],
+            xs.asis(True),
+        ]
+
+    temp = xr.DataArray([0, 1], dims="time", attrs={"units": "degC"})
+    ds = WeatherWithIgnoredSpecs.new(temp)
+    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}))
+    assert ds.temp.dtype == temp.dtype
 
 
 @mark.parametrize(
@@ -301,13 +314,14 @@ def test_asdataset_with_dataarray_and_dtype() -> None:
 )
 def test_asdataset_with_variable_like_data(temp: Any) -> None:
     lat = np.array([0, 1])
-    ds = WeatherWithUseOnly.new(temp, lat)
+    ds = WeatherWithAsis.new(temp, lat)
     xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
 
 
 @mark.parametrize(
     "spec",
     [
+        WeatherWithUseOnly,
         WeatherWithDataDims,
         WeatherWithDataAttrs,
         WeatherWithDataEncoding,

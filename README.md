@@ -218,3 +218,30 @@ Group: /
         Attributes:
             date:     2026-03-01
 ```
+
+## Advanced Usage
+
+### Using Data As Is
+
+By default, data is given to Xarray together with the specified dimensions, attributes, and encoding, so a DataArray cannot be given to a field of `AsDataset` or to a coordinate.
+You can give it as is by `xs.asis(True)`.
+In this case, the specified dimensions, data type, attributes, and encoding are ignored, and those of the DataArray are used.
+
+```python
+import xarray as xr
+
+
+@dataclass
+class Weather(xs.AsDataset):
+    temp: Annotated[xr.DataArray, xs.use("data"), xs.asis(True)]
+
+
+Weather.new(xr.DataArray([20.0, 25.0], dims="time", attrs={"units": "degC"})).temp
+```
+```
+<xarray.DataArray 'temp' (time: 2)> Size: 16B
+array([20., 25.])
+Dimensions without coordinates: time
+Attributes:
+    units:    degC
+```

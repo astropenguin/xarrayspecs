@@ -19,6 +19,7 @@ __all__ = [
     "asdataarray",
     "asdataset",
     "asdatatree",
+    "asis",
     "attrs",
     "convert",
     "core",

@@ -155,11 +155,11 @@ class Weathers4(BaseModel, xs.AsDataTree):
 
 
 @dataclass
-class WeathersWithUseOnly(xs.AsDataTree):
-    """DataTree specifications with fields that have use (and node) only."""
+class WeathersWithAsis(xs.AsDataTree):
+    """DataTree specifications with fields that are used as is."""
 
-    temp: Annotated[Any, xs.use("data"), xs.node("/0")]
-    lat: Annotated[Any, xs.use("coord"), xs.node("/0")]
+    temp: Annotated[Any, xs.use("data"), xs.node("/0"), xs.asis(True)]
+    lat: Annotated[Any, xs.use("coord"), xs.node("/0"), xs.asis(True)]
 
 
 @dataclass
@@ -326,7 +326,7 @@ def test_asdatatree_without_factory() -> None:
 def test_asdatatree_with_dataarray() -> None:
     lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
     temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
-    dt = WeathersWithUseOnly.new(temp, lat)
+    dt = WeathersWithAsis.new(temp, lat)
     ds = xr.Dataset({"temp": temp}, {"lat": lat})
     xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
 
