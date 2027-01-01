@@ -7,6 +7,7 @@ __all__ = [
     "asdataarray",
     "asdataset",
     "asdatatree",
+    "asis",
     "attrs",
     "dims",
     "dtype",
@@ -184,7 +185,7 @@ def asdataarray(obj: Any, /) -> Any:
 
     Raises:
         TypeError: Raised if a coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified.
+            or its dims are not specified, unless it is used as is.
     """
     return to_dataarray(to_specframe(obj))
 
@@ -209,7 +210,7 @@ def asdataset(obj: Any, /) -> Any:
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified.
+            or its dims are not specified, unless it is used as is.
     """
     return to_dataset(to_specframe(obj))
 
@@ -234,12 +235,27 @@ def asdatatree(obj: Any, /) -> Any:
 
     Raises:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
-            although any of its dims, attrs, and encoding is specified.
+            or its dims are not specified, unless it is used as is.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            together with any other use for the same node.
     """
     return to_datatree(to_specframe(obj))
+
+
+def asis(asis: bool | None = None, /) -> ts.Spec:
+    """Return a type specification for using data as is.
+
+    Args:
+        asis: Whether to give data to Xarray as is.
+            If it is ``True``, dims, dtype, attrs, and encoding are ignored,
+            and those of the data (e.g., DataArray) are used.
+            If it is ``False`` or ``None``, the data is given to Xarray
+            together with the specified dims, attrs, and encoding.
+
+    Returns:
+        Type specification for using a data variable or coordinate as is.
+    """
+    return ts.Spec(xarrayspecs_asis=asis)
 
 
 @overload
@@ -364,6 +380,7 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"node"``: Dataset or DataTree as a node of DataTree
               (only used for DataTree). It defines the whole node, and thus cannot
               be specified together with any other use for the same node.
+              Its dims, dtype, attrs, and encoding are ignored.
 
             If it is ``None``, the data is ignored.
 

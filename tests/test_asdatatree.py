@@ -155,11 +155,29 @@ class Weathers4(BaseModel, xs.AsDataTree):
 
 
 @dataclass
-class WeathersWithUseOnly(xs.AsDataTree):
-    """DataTree specifications with fields that have use (and node) only."""
+class WeathersWithAsis(xs.AsDataTree):
+    """DataTree specifications with fields used as is (others are ignored)."""
 
-    temp: Annotated[Any, xs.use("data"), xs.node("/0")]
-    lat: Annotated[Any, xs.use("coord"), xs.node("/0")]
+    temp: Annotated[
+        Any,
+        xs.use("data"),
+        xs.node("/0"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+        xs.asis(True),
+    ]
+    lat: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.node("/0"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+        xs.asis(True),
+    ]
 
 
 @dataclass
@@ -205,9 +223,17 @@ class WeathersWithNodeNames(xs.AsDataTree):
 
 @dataclass
 class WeathersWithNode(xs.AsDataTree):
-    """DataTree specifications with a Dataset or DataTree as a node."""
+    """DataTree specifications with a node used as is (others are ignored)."""
 
-    node: Annotated[Any, xs.use("node"), xs.node("/a")]
+    node: Annotated[
+        Any,
+        xs.use("node"),
+        xs.node("/a"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+    ]
 
 
 @dataclass
@@ -323,10 +349,10 @@ def test_asdatatree_without_factory() -> None:
     assert type(dt_4) is xr.DataTree
 
 
-def test_asdatatree_with_dataarray() -> None:
+def test_asdatatree_with_asis() -> None:
     lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
     temp = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "K"})
-    dt = WeathersWithUseOnly.new(temp, lat)
+    dt = WeathersWithAsis.new(temp, lat)
     ds = xr.Dataset({"temp": temp}, {"lat": lat})
     xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
 
@@ -444,19 +470,6 @@ def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
 
     with raises(ValueError, match="same node '/a'"):
         WeathersWithMixedUses.new(None, None)
-
-
-@mark.parametrize(
-    "spec",
-    [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(units="K"), xs.encoding(a=0)],
-)
-def test_asdatatree_with_invalid_node_spec(spec: Any) -> None:
-    @dataclass
-    class WeathersWithInvalidNode(xs.AsDataTree):
-        node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
-
-    with raises(ValueError, match="cannot be specified"):
-        WeathersWithInvalidNode.new(xr.Dataset())
 
 
 def test_asdatatree_with_empty_node() -> None:

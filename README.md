@@ -218,3 +218,53 @@ Group: /
         Attributes:
             date:     2026-03-01
 ```
+
+## Advanced Usage
+
+### Using Data As Is
+
+When an Xarray Dataset or DataTree is created, each data variable and coordinate is given to Xarray in the form of `(dims, data, attrs, encoding)`.
+Xarray does not accept a DataArray as `data` in this form, because it is ambiguous whether to use the specified dims and attrs or those of the DataArray.
+To use a DataArray for a data variable or coordinate, add `xs.asis(True)`, which gives it to Xarray as is.
+In this case, the specified dims, dtype, attrs, and encoding are ignored.
+
+```python
+import xarray as xr
+
+
+@dataclass
+class Weather(xs.AsDataset):
+    temp: Annotated[xr.DataArray, xs.use("data"), xs.asis(True)]
+    lat: Annotated[xr.DataArray, xs.use("coord"), xs.asis(True)]
+
+
+temp = xr.DataArray([273.0, 293.0], dims="lat", attrs={"units": "K"})
+lat = xr.DataArray([0.0, 1.0], dims="lat", attrs={"units": "deg"})
+
+Weather.new(temp, lat)
+```
+```
+<xarray.Dataset> Size: 32B
+Dimensions:  (lat: 2)
+Coordinates:
+  * lat      (lat) float64 16B 0.0 1.0
+Data variables:
+    temp     (lat) float64 16B 273.0 293.0
+```
+
+Without `xs.asis(True)` (or with `xs.asis(False)` or `xs.asis(None)`), the same data causes an error:
+
+```python
+@dataclass
+class Weather(xs.AsDataset):
+    temp: Annotated[xr.DataArray, xs.use("data"), xs.dims("lat")]
+    lat: Annotated[xr.DataArray, xs.use("coord"), xs.dims("lat")]
+
+
+Weather.new(temp, lat)
+```
+```
+TypeError: Variable 'lat': Using a DataArray object to construct a variable is ambiguous, please extract the data using the .data property.
+```
+
+The same applies to coordinates of an Xarray DataArray (`xs.AsDataArray`), while its data can be a DataArray without `xs.asis(True)`.

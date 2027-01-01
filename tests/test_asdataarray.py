@@ -132,19 +132,35 @@ class TempWithoutCoord(xs.AsDataArray):
 
 
 @dataclass
-class TempWithUseOnlyCoord(xs.AsDataArray):
-    """DataArray specifications with a coordinate that has use only."""
+class TempWithAsis(xs.AsDataArray):
+    """DataArray specifications with a coordinate used as is (others are ignored)."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
-    lat: Annotated[Any, xs.use("coord")]
+    lat: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+        xs.asis(True),
+    ]
 
 
 @dataclass
-class TempWithCoordDims(xs.AsDataArray):
-    """DataArray specifications with dims of a coordinate."""
+class TempWithoutAsis(xs.AsDataArray):
+    """DataArray specifications with a coordinate not used as is."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
     lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class TempWithoutDims(xs.AsDataArray):
+    """DataArray specifications with a coordinate without dims."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    lat: Annotated[Any, xs.use("coord")]
 
 
 @dataclass
@@ -252,7 +268,7 @@ def test_asdataarray_with_dataarray() -> None:
 
 def test_asdataarray_with_dataarray_and_coord() -> None:
     temp = xr.DataArray([0.0, 1.0], dims="lat", coords={"lat": [0, 1], "lon": 2})
-    da = TempWithUseOnlyCoord.new(temp, np.array([3, 4]))
+    da = TempWithoutAsis.new(temp, np.array([3, 4]))
     xr.testing.assert_identical(
         da, xr.DataArray([0.0, 1.0], {"lat": [3, 4]}, "lat", "temp")
     )
@@ -268,15 +284,21 @@ def test_asdataarray_with_dataarray_and_coord() -> None:
         0,
     ],
 )
-def test_asdataarray_with_variable_like_coord(lat: Any) -> None:
+def test_asdataarray_with_asis(lat: Any) -> None:
     temp = np.array([0.0, 1.0])
-    da = TempWithUseOnlyCoord.new(temp, lat)
+    da = TempWithAsis.new(temp, lat)
     xr.testing.assert_identical(da, xr.DataArray(temp, {"lat": lat}, "lat", "temp"))
 
 
-def test_asdataarray_with_ambiguous_coord() -> None:
+def test_asdataarray_without_asis() -> None:
     with raises(TypeError, match="ambiguous"):
-        TempWithCoordDims.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
+        TempWithoutAsis.new(np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat"))
+
+
+@mark.parametrize("lat", [np.array([0, 1]), 0])
+def test_asdataarray_without_dims(lat: Any) -> None:
+    with raises(TypeError, match="Could not convert"):
+        TempWithoutDims.new(np.array([0.0, 1.0]), lat)
 
 
 def test_asdataarray_with_encoding() -> None:
