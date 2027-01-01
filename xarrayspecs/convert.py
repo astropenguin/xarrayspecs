@@ -93,7 +93,7 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
     coord_sizes = find(specs, Use.COORD, Use.COORDS, converter=to_sizes)
     data_sizes = find(specs, Use.DATA, Use.DATA_VARS, converter=to_sizes)
-    sizes = ChainMap(last(data_sizes.values(), {}), *coord_sizes.values())
+    sizes = ChainMap(*coord_sizes.values(), last(data_sizes.values(), {}))
 
     converter = partial(to_var, sizes=sizes)
     coords = find(specs, Use.COORD, Use.COORDS, converter=converter)
@@ -129,7 +129,7 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coord_sizes = find(specs, Use.COORD, Use.COORDS, converter=to_sizes)
     data_sizes = find(specs, Use.DATA, Use.DATA_VARS, converter=to_sizes)
-    sizes = ChainMap(*data_sizes.values(), *coord_sizes.values())
+    sizes = ChainMap(*coord_sizes.values(), *data_sizes.values())
 
     converter = partial(to_var, sizes=sizes)
     coords = find(specs, Use.COORD, Use.COORDS, converter=converter)
@@ -338,16 +338,16 @@ def to_sizes(data: Any, spec: Any, /) -> dict[Hashable, int]:
 
     Returns:
         Dictionary of the specified dims to their sizes in the data.
-        It is empty if the data is a scalar, if it is specified to be used as is,
-        or if the dims are not specified.
+        If the data is specified to be used as is, or if the dims are not specified,
+        those of the data itself (e.g., DataArray) are used, if any.
     """
-    if spec.xarrayspecs_asis:
-        return {}
+    if spec.xarrayspecs_asis or (dims := to_dims(spec)) is None:
+        return dict(getattr(data, "sizes", {}))
 
     if not hasattr(data, "shape"):
         data = np.asarray(data, dtype=object)  # to accept nested lists of any length
 
-    return dict(zip(to_dims(spec) or (), data.shape))
+    return dict(zip(dims, data.shape))
 
 
 def to_var(

@@ -180,6 +180,14 @@ class TempWithBroadcast(xs.AsDataArray):
 
 
 @dataclass
+class TempWithBroadcastOnly(xs.AsDataArray):
+    """DataArray specifications with a coordinate to be broadcast to data."""
+
+    temp: Annotated[Any, xs.use("data")]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+
+
+@dataclass
 class TempWithUnusedData(xs.AsDataArray):
     """DataArray specifications with data that is not used but has the same dims."""
 
@@ -347,6 +355,12 @@ def test_asdataarray_with_broadcast(scalar: Any) -> None:
 def test_asdataarray_with_broadcast_and_unknown_size() -> None:
     with raises(ValueError):
         TempWithBroadcast.new(np.array(0), 0, np.array([0, 1]), 0)
+
+
+def test_asdataarray_with_broadcast_and_dataarray() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat", name="temp")
+    da = TempWithBroadcastOnly.new(temp, 1)
+    xr.testing.assert_identical(da, temp.assign_coords(area=("lat", [1, 1])))
 
 
 def test_asdataarray_with_broadcast_and_unused_data() -> None:

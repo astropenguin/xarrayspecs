@@ -226,7 +226,7 @@ Group: /
 When an Xarray Dataset or DataTree is created, each data variable and coordinate is given to Xarray in the form of `(dims, data, attrs, encoding)`.
 Xarray does not accept a DataArray as `data` in this form, because it is ambiguous whether to use the specified dims and attrs or those of the DataArray.
 To use a DataArray for a data variable or coordinate, add `xs.asis(True)`, which gives it to Xarray as is.
-In this case, the specified dims, dtype, attrs, and encoding are ignored.
+In this case, the specified dims, dtype, attrs, encoding, and broadcast (see below) are ignored.
 
 ```python
 import xarray as xr
@@ -306,5 +306,6 @@ Data variables:
     humid    (lon, lat) float64 48B 50.0 50.0 50.0 50.0 50.0 50.0
 ```
 
-Data variables and coordinates with `xs.asis(True)` are not broadcast, and their sizes are not used either.
+The sizes of a DataArray given with `xs.asis(True)` are also used.
+If both `xs.asis(True)` and `xs.broadcast(True)` are specified, the former has priority, and a scalar is not broadcast.
 In a DataTree, scalars are broadcast within each node.

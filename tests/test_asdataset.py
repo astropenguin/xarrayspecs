@@ -198,7 +198,23 @@ class WeatherWithBroadcast(xs.AsDataset):
 
 @dataclass
 class WeatherWithBroadcastAndAsis(xs.AsDataset):
-    """Dataset specifications with a field to be broadcast and that used as is."""
+    """Dataset specifications with fields to be broadcast and those used as is."""
+
+    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+    date: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.dims("lat"),
+        xs.broadcast(True),
+        xs.asis(True),
+    ]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class WeatherWithBroadcastAndAsisOnly(xs.AsDataset):
+    """Dataset specifications with a field whose size is only in that used as is."""
 
     temp: Annotated[Any, xs.use("data"), xs.asis(True)]
     area: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
@@ -346,9 +362,20 @@ def test_asdataset_with_broadcast_and_unknown_size() -> None:
         WeatherWithBroadcast.new(0, 0, 0, np.array([0, 1]))
 
 
-def test_asdataset_with_broadcast_and_asis() -> None:
-    with raises(ValueError):
-        WeatherWithBroadcastAndAsis.new(xr.DataArray([0, 1], dims="lat"), 0)
+@mark.parametrize("lat", [[0, 1], [0, 1, 2]])
+def test_asdataset_with_broadcast_and_asis(lat: Any) -> None:
+    temp = xr.DataArray([0.0, 1.0], {"lat": [0, 1]})
+    ds = WeatherWithBroadcastAndAsis.new(temp, 1, 2, lat)
+    coords = {"area": ("lat", np.ones(len(lat))), "date": 2, "lat": lat}
+    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, coords))
+
+
+def test_asdataset_with_broadcast_and_asis_only() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat")
+    ds = WeatherWithBroadcastAndAsisOnly.new(temp, 1)
+    xr.testing.assert_identical(
+        ds, xr.Dataset({"temp": temp}, {"area": ("lat", [1, 1])})
+    )
 
 
 def test_asdataset_with_nested_lists() -> None:

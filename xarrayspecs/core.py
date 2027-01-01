@@ -286,7 +286,8 @@ def broadcast(broadcast: bool | None = None, /) -> ts.Spec:
             If it is ``True``, the sizes of the dims are taken from
             the other data variables and coordinates with the same dims
             in the same Xarray object (or the same node of DataTree),
-            except for those used as is. Data other than a scalar is not changed.
+            including those of a DataArray used as is.
+            Data other than a scalar is not changed.
             If it is ``False`` or ``None``, or if any of the sizes is unknown,
             the scalar is given to Xarray without being broadcast,
             which is generally an error.
