@@ -450,13 +450,16 @@ def test_asdatatree_with_mixed_uses(use: Any, node_first: bool) -> None:
     "spec",
     [xs.dims("lat"), xs.dtype(np.float64), xs.attrs(units="K"), xs.encoding(a=0)],
 )
-def test_asdatatree_with_invalid_node_spec(spec: Any) -> None:
+def test_asdatatree_with_node_and_ignored_spec(spec: Any) -> None:
     @dataclass
-    class WeathersWithInvalidNode(xs.AsDataTree):
+    class WeathersWithIgnoredSpec(xs.AsDataTree):
         node: Annotated[Any, xs.use("node"), xs.node("/a"), spec]
 
-    with raises(ValueError, match="cannot be specified"):
-        WeathersWithInvalidNode.new(xr.Dataset())
+    ds = xr.Dataset({"temp": ("lat", [0, 1])})
+    dt = WeathersWithIgnoredSpec.new(ds)
+    xr.testing.assert_identical(dt["/a"].to_dataset(), ds)
+    assert dt["/a"].encoding == {}
+    assert dt["/a/temp"].dtype == ds.temp.dtype
 
 
 def test_asdatatree_with_empty_node() -> None:

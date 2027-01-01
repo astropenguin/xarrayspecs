@@ -237,8 +237,7 @@ def asdatatree(obj: Any, /) -> Any:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             or its dims are not specified, unless it is used as is.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            together with any other use for the same node.
     """
     return to_datatree(to_specframe(obj))
 
@@ -381,6 +380,7 @@ def use(use: Use | None = None, /) -> ts.Spec:
             - ``"node"``: Dataset or DataTree as a node of DataTree
               (only used for DataTree). It defines the whole node, and thus cannot
               be specified together with any other use for the same node.
+              Its dims, dtype, attrs, and encoding are ignored.
 
             If it is ``None``, the data is ignored.
 

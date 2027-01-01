@@ -149,8 +149,7 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             or its dims are not specified, unless it is used as is.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            together with any other use for the same node.
     """
     tree_specs = specs[specs.xarrayspecs_node.isna()]
     DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
@@ -181,8 +180,7 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | Any:
         TypeError: Raised if a data variable or coordinate is given as a DataArray
             or its dims are not specified, unless it is used as is.
         ValueError: Raised if data to be used as a node is specified
-            together with any other use for the same node,
-            or any of its dims, dtype, attrs, and encoding is specified.
+            together with any other use for the same node.
     """
     is_node = specs.xarrayspecs_use.dropna() == Use.NODE
 
@@ -196,8 +194,7 @@ def to_node(specs: pd.DataFrame, /) -> xr.Dataset | Any:
             f"{specs.xarrayspecs_node.iloc[0]!r}."
         )
 
-    nodes = find(specs, Use.NODE, converter=to_node_like)
-    return last(nodes.values(), None)
+    return last(find(specs, Use.NODE).values(), None)
 
 
 def to_specframe(obj: Any, /) -> pd.DataFrame:
@@ -299,34 +296,6 @@ def last(obj: Reversible[T], default: T, /) -> T:
         Last element if the object is not empty. Default value otherwise.
     """
     return next(reversed(obj), default)
-
-
-def to_node_like(data: Any, spec: Any, /) -> Any:
-    """Convert given data and specification row to an Xarray node-like object.
-
-    Args:
-        data: Data of the node.
-        spec: Row of the specification DataFrame for the node.
-
-    Returns:
-        Data of the node as is. Its type is not checked.
-
-    Raises:
-        ValueError: Raised if any of dims, dtype, attrs, and encoding is specified,
-            because they are only for variables.
-    """
-    if (
-        spec.xarrayspecs_dims is None
-        and spec.xarrayspecs_dtype is None
-        and spec.xarrayspecs_attrs is None
-        and spec.xarrayspecs_encoding is None
-    ):
-        return data
-    else:
-        raise ValueError(
-            "Dims, dtype, attrs, and encoding cannot be specified "
-            f"for data to be used as node {spec.xarrayspecs_node!r}."
-        )
 
 
 def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
