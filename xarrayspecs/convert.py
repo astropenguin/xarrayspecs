@@ -96,13 +96,11 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
     if isinstance(data_var, VarDef):
         dims, data, attrs, encoding = data_var
     else:
-        dims, data, attrs, encoding = (None, data_var, None, None)
-
-    encoding = last(find(specs, Use.ENCODING).values(), encoding)
+        dims, data, attrs, encoding = None, data_var, None, None
 
     da = DataArray(data, coords or None, dims, name, attrs)
     da.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    da.encoding.update(encoding or {})
+    da.encoding.update(last(find(specs, Use.ENCODING).values(), encoding or {}) or {})
     da.name = last(find(specs, Use.NAME).values(), da.name)
     return da
 
@@ -123,11 +121,10 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
     coords = find(specs, Use.COORD, Use.COORDS, converter=to_var)
     data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var)
-    encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
-    ds.encoding.update(encoding or {})
+    ds.encoding.update(last(find(specs, Use.ENCODING).values(), {}) or {})
     return ds
 
 
@@ -153,19 +150,18 @@ def to_datatree(specs: pd.DataFrame, /) -> xr.DataTree:
     """
     tree_specs = specs[specs.xarrayspecs_node.isna()]
     DataTree = last(find(tree_specs, Use.FACTORY).values(), xr.DataTree)
-    encoding = last(find(tree_specs, Use.ENCODING).values(), None)
-    nodes: dict[str, xr.Dataset | Any] = {}
+    nodes: dict[str, Any] = {}
 
     for path, node_specs in specs.groupby("xarrayspecs_node", dropna=True):
         nodes[path] = to_node(node_specs)  # type: ignore
 
     dt = DataTree.from_dict(nodes)
-    dt.encoding.update(encoding or {})
+    dt.encoding.update(last(find(tree_specs, Use.ENCODING).values(), {}) or {})
     dt.name = last(find(tree_specs, Use.NAME).values(), dt.name)
     return dt
 
 
-def to_node(specs: pd.DataFrame, /) -> xr.Dataset | Any:
+def to_node(specs: pd.DataFrame, /) -> Any:
     """Convert given specification DataFrame to a node of an Xarray DataTree.
 
     Args:
