@@ -181,6 +181,28 @@ class WeathersWithAsis(xs.AsDataTree):
 
 
 @dataclass
+class WeathersWithBroadcast(xs.AsDataTree):
+    """DataTree specifications with fields to be broadcast in each node."""
+
+    temp_0: Annotated[Any, xs.use("data"), xs.node("/0"), xs.dims("lat")]
+    temp_1: Annotated[Any, xs.use("data"), xs.node("/1"), xs.dims("lat")]
+    area_0: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.node("/0"),
+        xs.dims("lat"),
+        xs.broadcast(True),
+    ]
+    area_1: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.node("/1"),
+        xs.dims("lat"),
+        xs.broadcast(True),
+    ]
+
+
+@dataclass
 class WeathersWithEncoding(xs.AsDataTree):
     """DataTree specifications with encoding."""
 
@@ -355,6 +377,12 @@ def test_asdatatree_with_asis() -> None:
     dt = WeathersWithAsis.new(temp, lat)
     ds = xr.Dataset({"temp": temp}, {"lat": lat})
     xr.testing.assert_identical(dt["/0"].to_dataset(), ds)
+
+
+def test_asdatatree_with_broadcast() -> None:
+    dt = WeathersWithBroadcast.new(np.zeros(2), np.zeros(3), 1, 1)
+    assert dt["/0/area_0"].shape == (2,)
+    assert dt["/1/area_1"].shape == (3,)
 
 
 def test_asdatatree_with_encoding() -> None:

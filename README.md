@@ -268,3 +268,43 @@ TypeError: Variable 'lat': Using a DataArray object to construct a variable is a
 ```
 
 The same applies to coordinates of an Xarray DataArray (`xs.AsDataArray`), while its data can be a DataArray without `xs.asis(True)`.
+
+### Broadcasting Scalars
+
+By default, a scalar cannot be given to a data variable or coordinate that has dims.
+Add `xs.broadcast(True)` to broadcast it to the specified dims.
+Their sizes are taken from the other data variables and coordinates with the same dims.
+
+```python
+@dataclass
+class Weather(xs.AsDataset):
+    temp: Annotated[NDArray[Any], xs.use("data"), xs.dims("lon", "lat")]
+    humid: Annotated[
+        NDArray[Any] | float,
+        xs.use("data"),
+        xs.dims("lon", "lat"),
+        xs.broadcast(True),
+    ]
+    area: Annotated[
+        NDArray[Any] | float,
+        xs.use("coord"),
+        xs.dims("lat"),
+        xs.broadcast(True),
+    ] = 1.0
+
+
+Weather.new(np.array([[273.0, 283.0, 293.0], [274.0, 284.0, 294.0]]), 50.0)
+```
+```
+<xarray.Dataset> Size: 120B
+Dimensions:  (lon: 2, lat: 3)
+Coordinates:
+    area     (lat) float64 24B 1.0 1.0 1.0
+Dimensions without coordinates: lon, lat
+Data variables:
+    temp     (lon, lat) float64 48B 273.0 283.0 293.0 274.0 284.0 294.0
+    humid    (lon, lat) float64 48B 50.0 50.0 50.0 50.0 50.0 50.0
+```
+
+Data variables and coordinates with `xs.asis(True)` are not broadcast, and their sizes are not used either.
+In a DataTree, scalars are broadcast within each node.

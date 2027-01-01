@@ -187,6 +187,31 @@ class WeatherWithoutDims(xs.AsDataset):
 
 
 @dataclass
+class WeatherWithBroadcast(xs.AsDataset):
+    """Dataset specifications with fields to be broadcast."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lon", "lat"), xs.broadcast(True)]
+    humid: Annotated[Any, xs.use("data"), xs.dims("lon", "lat"), xs.broadcast(True)]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat", "lon"), xs.broadcast(True)]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class WeatherWithBroadcastAndAsis(xs.AsDataset):
+    """Dataset specifications with a field to be broadcast and that used as is."""
+
+    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+
+
+@dataclass
+class WeatherWithObject(xs.AsDataset):
+    """Dataset specifications with a data variable of objects."""
+
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.dtype(object)]
+
+
+@dataclass
 class WeatherWithEncoding(xs.AsDataset):
     """Dataset specifications with encoding."""
 
@@ -296,6 +321,40 @@ def test_asdataset_without_asis(temp: Any, lat: Any) -> None:
 def test_asdataset_without_dims(temp: Any) -> None:
     with raises(TypeError, match="Could not convert"):
         WeatherWithoutDims.new(temp)
+
+
+@mark.parametrize("scalar", [1, 1.0, np.float64(1), np.array(1)])
+def test_asdataset_with_broadcast(scalar: Any) -> None:
+    lat, array = np.array([0, 1]), np.ones((3, 2))
+    expected = xr.Dataset(
+        {"temp": (("lon", "lat"), array), "humid": (("lon", "lat"), array)},
+        {"area": (("lat", "lon"), array.T), "lat": lat},
+    )
+
+    for ds in [
+        WeatherWithBroadcast.new(scalar, array, scalar, lat),
+        WeatherWithBroadcast.new(array, scalar, scalar, lat),
+        WeatherWithBroadcast.new(scalar, scalar, array.T, lat),
+    ]:
+        xr.testing.assert_identical(ds, expected)
+        assert list(ds.data_vars) == ["temp", "humid"]
+        assert list(ds.coords) == ["area", "lat"]
+
+
+def test_asdataset_with_broadcast_and_unknown_size() -> None:
+    with raises(ValueError):
+        WeatherWithBroadcast.new(0, 0, 0, np.array([0, 1]))
+
+
+def test_asdataset_with_broadcast_and_asis() -> None:
+    with raises(ValueError):
+        WeatherWithBroadcastAndAsis.new(xr.DataArray([0, 1], dims="lat"), 0)
+
+
+def test_asdataset_with_nested_lists() -> None:
+    ds = WeatherWithObject.new([[0], [1, 2]])
+    assert ds.temp.dims == ("lat",)
+    assert ds.temp.values.tolist() == [[0], [1, 2]]
 
 
 def test_asdataset_with_encoding() -> None:

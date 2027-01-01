@@ -3,8 +3,10 @@
 __all__ = ["to_dataarray", "to_dataset", "to_datatree", "to_specframe"]
 
 # standard library
-from collections.abc import Callable, Hashable, Iterable, Reversible
+from collections import ChainMap
+from collections.abc import Callable, Hashable, Iterable, Mapping, Reversible
 from enum import Enum
+from functools import partial
 from typing import Any, NamedTuple, TypeVar, cast, get_args, get_origin
 
 # dependencies
@@ -89,8 +91,13 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
             or its dims are not specified, unless it is used as is.
     """
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var)
+    coord_sizes = find(specs, Use.COORD, Use.COORDS, converter=to_sizes)
+    data_sizes = find(specs, Use.DATA, Use.DATA_VARS, converter=to_sizes)
+    sizes = ChainMap(last(data_sizes.values(), {}), *coord_sizes.values())
+
+    converter = partial(to_var, sizes=sizes)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=converter)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=converter)
     name, data_var = last(data_vars.items(), (None, None))
 
     if isinstance(data_var, VarDef):
@@ -120,8 +127,13 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
             or its dims are not specified, unless it is used as is.
     """
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var)
+    coord_sizes = find(specs, Use.COORD, Use.COORDS, converter=to_sizes)
+    data_sizes = find(specs, Use.DATA, Use.DATA_VARS, converter=to_sizes)
+    sizes = ChainMap(*data_sizes.values(), *coord_sizes.values())
+
+    converter = partial(to_var, sizes=sizes)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=converter)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=converter)
 
     ds = Dataset(data_vars or None, coords or None)
     ds.attrs.update(find(specs, Use.ATTR, Use.ATTRS))
@@ -214,6 +226,7 @@ def to_specframe(obj: Any, /) -> pd.DataFrame:
         default={
             "xarrayspecs_asis": None,
             "xarrayspecs_attrs": None,
+            "xarrayspecs_broadcast": None,
             "xarrayspecs_dims": None,
             "xarrayspecs_dtype": None,
             "xarrayspecs_encoding": None,
@@ -295,43 +308,94 @@ def last(obj: Reversible[T], default: T, /) -> T:
     return next(reversed(obj), default)
 
 
-def to_var(data: Any, spec: Any, /) -> VarDef | Any:
+def to_dims(spec: Any, /) -> tuple[Hashable, ...] | None:
+    """Convert given specification row to dims.
+
+    Args:
+        spec: Row of the specification DataFrame for the variable.
+
+    Returns:
+        Tuple of the specified dims. ``None`` if they are not specified.
+    """
+    if (dims := spec.xarrayspecs_dims) is None:
+        return None
+
+    if is_literal(dims) or is_scalar(dims):
+        dims = (dims,)
+
+    if get_origin(dims) is tuple:
+        dims = get_args(dims)
+
+    return tuple(get_args(v)[0] if is_literal(v) else v for v in dims)
+
+
+def to_sizes(data: Any, spec: Any, /) -> dict[Hashable, int]:
+    """Convert given data and specification row to sizes of dims.
+
+    Args:
+        data: Data of the variable.
+        spec: Row of the specification DataFrame for the variable.
+
+    Returns:
+        Dictionary of the specified dims to their sizes in the data.
+        It is empty if the data is a scalar, if it is specified to be used as is,
+        or if the dims are not specified.
+    """
+    if spec.xarrayspecs_asis:
+        return {}
+
+    if not hasattr(data, "shape"):
+        data = np.asarray(data, dtype=object)  # to accept nested lists of any length
+
+    return dict(zip(to_dims(spec) or (), data.shape))
+
+
+def to_var(
+    data: Any,
+    spec: Any,
+    /,
+    *,
+    sizes: Mapping[Hashable, int],
+) -> VarDef | Any:
     """Convert given data and specification row to an Xarray variable.
 
     Args:
         data: Data of the variable.
         spec: Row of the specification DataFrame for the variable.
+        sizes: Mapping of dims to their sizes, to which a scalar is broadcast.
 
     Returns:
         Data of the variable as is if it is specified to be used as is.
-        In this case, dims, dtype, attrs, and encoding are ignored.
+        In this case, dims, dtype, attrs, encoding, and broadcast are ignored.
         Xarray variable definition created by ``to_vardef`` otherwise.
     """
     if spec.xarrayspecs_asis:
         return to_asis(data, spec)
     else:
-        return to_vardef(data, spec)
+        return to_vardef(data, spec, sizes=sizes)
 
 
-def to_vardef(data: Any, spec: Any, /) -> VarDef:
+def to_vardef(
+    data: Any,
+    spec: Any,
+    /,
+    *,
+    sizes: Mapping[Hashable, int],
+) -> VarDef:
     """Convert given data and specification row to an Xarray variable definition.
 
     Args:
         data: Data of the variable.
         spec: Row of the specification DataFrame for the variable.
+        sizes: Mapping of dims to their sizes, to which a scalar is broadcast.
 
     Returns:
         Xarray variable definition with the specified dims, attrs, and encoding,
         and the data (converted to the specified dtype, if any).
+        If the data is a scalar specified to be broadcast,
+        and the sizes of all the dims are known, it is broadcast to them.
     """
-    if (dims := spec.xarrayspecs_dims) is not None:
-        if is_literal(dims) or is_scalar(dims):
-            dims = (dims,)
-
-        if get_origin(dims) is tuple:
-            dims = get_args(dims)
-
-        dims = tuple(get_args(v)[0] if is_literal(v) else v for v in dims)
+    dims = to_dims(spec)
 
     if (dtype := spec.xarrayspecs_dtype) is not Any and dtype is not None:
         if is_literal(dtype):
@@ -341,5 +405,13 @@ def to_vardef(data: Any, spec: Any, /) -> VarDef:
             data = data.astype(dtype, copy=False)
         else:
             data = np.asarray(data, dtype=dtype)
+
+    if (
+        spec.xarrayspecs_broadcast
+        and dims
+        and np.ndim(data) == 0
+        and all(dim in sizes for dim in dims)
+    ):
+        data = np.full([sizes[dim] for dim in dims], data)
 
     return VarDef(dims, data, spec.xarrayspecs_attrs, spec.xarrayspecs_encoding)
