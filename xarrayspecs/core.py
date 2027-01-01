@@ -9,6 +9,7 @@ __all__ = [
     "asdatatree",
     "asis",
     "attrs",
+    "broadcast",
     "dims",
     "dtype",
     "encoding",
@@ -247,8 +248,8 @@ def asis(asis: bool | None = None, /) -> ts.Spec:
 
     Args:
         asis: Whether to give data to Xarray as is.
-            If it is ``True``, dims, dtype, attrs, and encoding are ignored,
-            and those of the data (e.g., DataArray) are used.
+            If it is ``True``, dims, dtype, attrs, encoding, and broadcast
+            are ignored, and those of the data (e.g., DataArray) are used.
             If it is ``False`` or ``None``, the data is given to Xarray
             together with the specified dims, attrs, and encoding.
 
@@ -275,6 +276,26 @@ def attrs(*args: Any, **kwargs: Any) -> ts.Spec:
         Type specification for the attributes of a data variable or coordinate.
     """
     return ts.Spec(xarrayspecs_attrs=ReadonlyDict(*args, **kwargs))
+
+
+def broadcast(broadcast: bool | None = None, /) -> ts.Spec:
+    """Return a type specification for broadcasting data.
+
+    Args:
+        broadcast: Whether to broadcast data to the specified dims.
+            If it is ``True``, data whose number of dims is different from
+            that of the specified ones (e.g., a scalar) is broadcast to them.
+            Their sizes are those of the Xarray object (or the node of DataTree)
+            created without such data. As in NumPy, dims of the data correspond
+            to the last ones of the specified dims. A DataArray is not broadcast.
+            If it is ``False`` or ``None``, or if any of the sizes is unknown,
+            the data is given to Xarray without being broadcast,
+            which is generally an error.
+
+    Returns:
+        Type specification for broadcasting a data variable or coordinate.
+    """
+    return ts.Spec(xarrayspecs_broadcast=broadcast)
 
 
 @overload

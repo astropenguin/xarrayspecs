@@ -226,7 +226,7 @@ Group: /
 When an Xarray Dataset or DataTree is created, each data variable and coordinate is given to Xarray in the form of `(dims, data, attrs, encoding)`.
 Xarray does not accept a DataArray as `data` in this form, because it is ambiguous whether to use the specified dims and attrs or those of the DataArray.
 To use a DataArray for a data variable or coordinate, add `xs.asis(True)`, which gives it to Xarray as is.
-In this case, the specified dims, dtype, attrs, and encoding are ignored.
+In this case, the specified dims, dtype, attrs, encoding, and broadcast (see below) are ignored.
 
 ```python
 import xarray as xr
@@ -268,3 +268,44 @@ TypeError: Variable 'lat': Using a DataArray object to construct a variable is a
 ```
 
 The same applies to coordinates of an Xarray DataArray (`xs.AsDataArray`), while its data can be a DataArray without `xs.asis(True)`.
+
+### Broadcasting Data
+
+By default, data whose number of dims is different from that of the specified ones (e.g., a scalar) cannot be given to a data variable or coordinate.
+Add `xs.broadcast(True)` to broadcast it to the specified dims.
+Their sizes are those of the Xarray object created without such data.
+
+```python
+@dataclass
+class Weather(xs.AsDataset):
+    temp: Annotated[NDArray[Any], xs.use("data"), xs.dims("lon", "lat")]
+    humid: Annotated[
+        NDArray[Any] | float,
+        xs.use("data"),
+        xs.dims("lon", "lat"),
+        xs.broadcast(True),
+    ]
+    area: Annotated[
+        NDArray[Any] | float,
+        xs.use("coord"),
+        xs.dims("lat"),
+        xs.broadcast(True),
+    ] = 1.0
+
+
+Weather.new(np.array([[273.0, 283.0, 293.0], [274.0, 284.0, 294.0]]), 50.0)
+```
+```
+<xarray.Dataset> Size: 120B
+Dimensions:  (lon: 2, lat: 3)
+Coordinates:
+    area     (lat) float64 24B 1.0 1.0 1.0
+Dimensions without coordinates: lon, lat
+Data variables:
+    temp     (lon, lat) float64 48B 273.0 283.0 293.0 274.0 284.0 294.0
+    humid    (lon, lat) float64 48B 50.0 50.0 50.0 50.0 50.0 50.0
+```
+
+As in NumPy, dims of the data correspond to the last ones of the specified dims (e.g., 1-d data is regarded as that along `lat` for `xs.dims("lon", "lat")`).
+Data with `xs.asis(True)` is not broadcast even if `xs.broadcast(True)` is also specified, and a DataArray cannot be broadcast.
+In a DataTree, data is broadcast within each node.

@@ -21,6 +21,7 @@ __all__ = [
     "asdatatree",
     "asis",
     "attrs",
+    "broadcast",
     "convert",
     "core",
     "dims",

@@ -164,6 +164,39 @@ class TempWithoutDims(xs.AsDataArray):
 
 
 @dataclass
+class TempWithBroadcast(xs.AsDataArray):
+    """DataArray specifications with fields to be broadcast."""
+
+    temp: Annotated[
+        Any,
+        xs.use("data"),
+        xs.dims("lon", "lat"),
+        xs.dtype(np.float32),
+        xs.broadcast(True),
+    ]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat", "lon"), xs.broadcast(True)]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+    lon: Annotated[Any, xs.use("coord"), xs.dims("lon"), xs.broadcast(True)]
+
+
+@dataclass
+class TempWithBroadcastOnly(xs.AsDataArray):
+    """DataArray specifications with a coordinate to be broadcast to data."""
+
+    temp: Annotated[Any, xs.use("data")]
+    area: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+
+
+@dataclass
+class TempWithUnusedData(xs.AsDataArray):
+    """DataArray specifications with data that is not used but has the same dims."""
+
+    unused: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
+    lat: Annotated[Any, xs.use("coord"), xs.dims("lat"), xs.broadcast(True)]
+
+
+@dataclass
 class TempWithEncoding(xs.AsDataArray):
     """DataArray specifications with encoding."""
 
@@ -299,6 +332,42 @@ def test_asdataarray_without_asis() -> None:
 def test_asdataarray_without_dims(lat: Any) -> None:
     with raises(TypeError, match="Could not convert"):
         TempWithoutDims.new(np.array([0.0, 1.0]), lat)
+
+
+@mark.parametrize("scalar", [1, 1.0, np.float64(1), np.array(1)])
+def test_asdataarray_with_broadcast(scalar: Any) -> None:
+    lat, lon = np.array([0, 1]), np.array([2, 3, 4])
+    temp, area = np.ones((3, 2), np.float32), np.ones((2, 3))
+    coords = {"area": (("lat", "lon"), area), "lat": lat, "lon": lon}
+    expected = xr.DataArray(temp, coords, ("lon", "lat"), "temp")
+
+    for da in [
+        TempWithBroadcast.new(scalar, area, lat, lon),
+        TempWithBroadcast.new(temp, scalar, lat, lon),
+        TempWithBroadcast.new(scalar, scalar, lat, lon),
+        TempWithBroadcast.new(temp, area, lat, lon),
+    ]:
+        xr.testing.assert_equal(da, expected)
+        assert da.dtype == np.float32
+        assert list(da.coords) == ["area", "lat", "lon"]
+
+
+def test_asdataarray_with_broadcast_and_unknown_size() -> None:
+    with raises(ValueError):
+        TempWithBroadcast.new(np.array(0), 0, np.array([0, 1]), 0)
+
+
+def test_asdataarray_with_broadcast_and_dataarray() -> None:
+    temp = xr.DataArray([0.0, 1.0], dims="lat", name="temp")
+    da = TempWithBroadcastOnly.new(temp, 1)
+    xr.testing.assert_identical(da, temp.assign_coords(area=("lat", [1, 1])))
+
+
+def test_asdataarray_with_broadcast_and_unused_data() -> None:
+    da = TempWithUnusedData.new(np.zeros(3), np.zeros(2), 1)
+    xr.testing.assert_identical(
+        da, xr.DataArray([0.0, 0.0], {"lat": [1, 1]}, "lat", "temp")
+    )
 
 
 def test_asdataarray_with_encoding() -> None:
