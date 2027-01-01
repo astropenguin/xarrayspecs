@@ -149,45 +149,41 @@ class Weather4(BaseModel, xs.AsDataset):
 
 @dataclass
 class WeatherWithAsis(xs.AsDataset):
-    """Dataset specifications with fields that are used as is."""
+    """Dataset specifications with fields used as is (others are ignored)."""
 
-    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
-    lat: Annotated[Any, xs.use("coord"), xs.asis(True)]
+    temp: Annotated[
+        Any,
+        xs.use("data"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+        xs.asis(True),
+    ]
+    lat: Annotated[
+        Any,
+        xs.use("coord"),
+        xs.dims("x"),
+        xs.dtype(np.float32),
+        xs.attrs(a=0),
+        xs.encoding(a=0),
+        xs.asis(True),
+    ]
 
 
 @dataclass
-class WeatherWithUseOnly(xs.AsDataset):
-    """Dataset specifications with a data variable that has use only."""
-
-    temp: Annotated[Any, xs.use("data")]
-
-
-@dataclass
-class WeatherWithDataDims(xs.AsDataset):
-    """Dataset specifications with dims of a data variable."""
+class WeatherWithoutAsis(xs.AsDataset):
+    """Dataset specifications with fields not used as is."""
 
     temp: Annotated[Any, xs.use("data"), xs.dims("lat")]
-
-
-@dataclass
-class WeatherWithDataAttrs(xs.AsDataset):
-    """Dataset specifications with attrs of a data variable."""
-
-    temp: Annotated[Any, xs.use("data"), xs.attrs(units="K")]
-
-
-@dataclass
-class WeatherWithDataEncoding(xs.AsDataset):
-    """Dataset specifications with encoding of a data variable."""
-
-    temp: Annotated[Any, xs.use("data"), xs.encoding(dtype="int16")]
-
-
-@dataclass
-class WeatherWithCoordDims(xs.AsDataset):
-    """Dataset specifications with dims of a coordinate."""
-
     lat: Annotated[Any, xs.use("coord"), xs.dims("lat")]
+
+
+@dataclass
+class WeatherWithoutDims(xs.AsDataset):
+    """Dataset specifications with a data variable without dims."""
+
+    temp: Annotated[Any, xs.use("data")]
 
 
 @dataclass
@@ -267,70 +263,39 @@ def test_asdataset_without_factory() -> None:
     assert type(ds_4) is xr.Dataset
 
 
-def test_asdataset_with_dataarray() -> None:
-    lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
-    lon = xr.DataArray([2, 3], dims="lon", attrs={"units": "deg"})
-    temp = xr.DataArray(
-        np.arange(4.0).reshape(2, 2),
-        dims=("lon", "lat"),
-        coords={"lon": lon},
-        attrs={"units": "K"},
-    )
-    ds = WeatherWithAsis.new(temp, lat)
-    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
-    assert ds.temp.dims == ("lon", "lat")
-    assert ds.temp.attrs == {"units": "K"}
-    assert set(ds.coords) == {"lat", "lon"}
-
-
-def test_asdataset_with_dataarray_and_ignored_specs() -> None:
-    @dataclass
-    class WeatherWithIgnoredSpecs(xs.AsDataset):
-        temp: Annotated[
-            Annotated[
-                Any,
-                xs.use("data"),
-                xs.dims("lon", "lat"),
-                xs.dtype(np.float64),
-                xs.attrs(units="K"),
-                xs.encoding(dtype="int16"),
-            ],
-            xs.asis(True),
-        ]
-
-    temp = xr.DataArray([0, 1], dims="time", attrs={"units": "degC"})
-    ds = WeatherWithIgnoredSpecs.new(temp)
-    xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}))
-    assert ds.temp.dtype == temp.dtype
-
-
 @mark.parametrize(
     "temp",
     [
+        xr.DataArray([[0.0, 1.0]], {"lon": [2]}, ("lon", "lat"), attrs={"units": "K"}),
         xr.Variable("lat", [0.0, 1.0], {"units": "K"}),
         ("lat", [0.0, 1.0]),
         0.0,
     ],
 )
-def test_asdataset_with_variable_like_data(temp: Any) -> None:
-    lat = np.array([0, 1])
+def test_asdataset_with_asis(temp: Any) -> None:
+    lat = xr.DataArray([0, 1], dims="lat", attrs={"units": "deg"})
     ds = WeatherWithAsis.new(temp, lat)
     xr.testing.assert_identical(ds, xr.Dataset({"temp": temp}, {"lat": lat}))
+    assert ds.temp.dtype == np.float64
+    assert ds.temp.encoding == {}
 
 
 @mark.parametrize(
-    "spec",
+    "temp, lat",
     [
-        WeatherWithUseOnly,
-        WeatherWithDataDims,
-        WeatherWithDataAttrs,
-        WeatherWithDataEncoding,
-        WeatherWithCoordDims,
+        (xr.DataArray([0.0, 1.0], dims="lat"), np.array([0, 1])),
+        (np.array([0.0, 1.0]), xr.DataArray([0, 1], dims="lat")),
     ],
 )
-def test_asdataset_with_ambiguous_dataarray(spec: Any) -> None:
+def test_asdataset_without_asis(temp: Any, lat: Any) -> None:
     with raises(TypeError, match="ambiguous"):
-        spec.new(xr.DataArray([0.0, 1.0], dims="lat"))
+        WeatherWithoutAsis.new(temp, lat)
+
+
+@mark.parametrize("temp", [np.array([0.0, 1.0]), 0.0])
+def test_asdataset_without_dims(temp: Any) -> None:
+    with raises(TypeError, match="Could not convert"):
+        WeatherWithoutDims.new(temp)
 
 
 def test_asdataset_with_encoding() -> None:
