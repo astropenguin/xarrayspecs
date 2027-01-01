@@ -221,6 +221,24 @@ class WeatherWithBroadcastAndAsisOnly(xs.AsDataset):
 
 
 @dataclass
+class WeatherWithBroadcastAndAsisData(xs.AsDataset):
+    """Dataset specifications with a field to be broadcast to those used as is."""
+
+    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
+    humid: Annotated[Any, xs.use("data"), xs.asis(True)]
+    wind: Annotated[Any, xs.use("data"), xs.dims("lon", "lat"), xs.broadcast(True)]
+
+
+@dataclass
+class WeatherWithBroadcastAndAsisCoord(xs.AsDataset):
+    """Dataset specifications with a field to be broadcast to a coordinate as is."""
+
+    temp: Annotated[Any, xs.use("data"), xs.asis(True)]
+    wind: Annotated[Any, xs.use("data"), xs.dims("lat"), xs.broadcast(True)]
+    lat: Annotated[Any, xs.use("coord"), xs.asis(True)]
+
+
+@dataclass
 class WeatherWithObject(xs.AsDataset):
     """Dataset specifications with a data variable of objects."""
 
@@ -376,6 +394,43 @@ def test_asdataset_with_broadcast_and_asis_only() -> None:
     xr.testing.assert_identical(
         ds, xr.Dataset({"temp": temp}, {"area": ("lat", [1, 1])})
     )
+
+
+def test_asdataset_with_broadcast_and_alignment() -> None:
+    temp = xr.DataArray(np.ones((2, 2)), {"lon": [0, 1], "lat": [0, 1]})
+    humid = xr.DataArray(np.ones((2, 2)), {"lon": [1, 2], "lat": [1, 2]})
+    ds = WeatherWithBroadcastAndAsisData.new(temp, humid, 1)
+    expected = xr.Dataset({"temp": temp, "humid": humid})
+    xr.testing.assert_identical(ds.drop_vars("wind"), expected)
+    xr.testing.assert_identical(
+        ds.wind.variable, xr.Variable(("lon", "lat"), np.ones((3, 3)))
+    )
+
+
+@mark.parametrize("lat", [[0, 1], [1, 2, 3]])
+def test_asdataset_with_broadcast_and_dataarrays(lat: Any) -> None:
+    temp = xr.DataArray([0.0, 1.0, 2.0], {"lat": [0, 1, 2]})
+    coord = xr.DataArray(lat, dims="lat")
+    ds = WeatherWithBroadcastAndAsisCoord.new(temp, 1, coord)
+    expected = xr.Dataset({"temp": temp}, {"lat": coord})
+    xr.testing.assert_identical(ds.drop_vars("wind"), expected)
+    assert ds.wind.values.tolist() == [1] * len(lat)
+
+
+def test_asdataset_with_broadcast_and_array() -> None:
+    temp, humid = np.zeros((3, 2)), np.array([0, 1])
+    ds = WeatherWithBroadcast.new(temp, humid, 1, [0, 1])
+    assert ds.humid.dims == ("lon", "lat")
+    assert ds.humid.values.tolist() == [[0, 1], [0, 1], [0, 1]]
+
+    with raises(ValueError, match="broadcast"):
+        WeatherWithBroadcast.new(temp, np.zeros(3), 1, [0, 1])
+
+
+@mark.parametrize("humid", [xr.DataArray(0), xr.DataArray([0, 1], dims="lon")])
+def test_asdataset_with_broadcast_and_ambiguous_dataarray(humid: Any) -> None:
+    with raises(TypeError, match="ambiguous"):
+        WeatherWithBroadcast.new(np.zeros((2, 2)), humid, 1, [0, 1])
 
 
 def test_asdataset_with_nested_lists() -> None:

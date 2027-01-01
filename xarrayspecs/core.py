@@ -279,17 +279,17 @@ def attrs(*args: Any, **kwargs: Any) -> ts.Spec:
 
 
 def broadcast(broadcast: bool | None = None, /) -> ts.Spec:
-    """Return a type specification for broadcasting a scalar.
+    """Return a type specification for broadcasting data.
 
     Args:
-        broadcast: Whether to broadcast a scalar to the specified dims.
-            If it is ``True``, the sizes of the dims are taken from
-            the other data variables and coordinates with the same dims
-            in the same Xarray object (or the same node of DataTree),
-            including those of a DataArray used as is.
-            Data other than a scalar is not changed.
+        broadcast: Whether to broadcast data to the specified dims.
+            If it is ``True``, data whose number of dims is different from
+            that of the specified ones (e.g., a scalar) is broadcast to them.
+            Their sizes are those of the Xarray object (or the node of DataTree)
+            created without such data. As in NumPy, dims of the data correspond
+            to the last ones of the specified dims. A DataArray is not broadcast.
             If it is ``False`` or ``None``, or if any of the sizes is unknown,
-            the scalar is given to Xarray without being broadcast,
+            the data is given to Xarray without being broadcast,
             which is generally an error.
 
     Returns:

@@ -269,11 +269,11 @@ TypeError: Variable 'lat': Using a DataArray object to construct a variable is a
 
 The same applies to coordinates of an Xarray DataArray (`xs.AsDataArray`), while its data can be a DataArray without `xs.asis(True)`.
 
-### Broadcasting Scalars
+### Broadcasting Data
 
-By default, a scalar cannot be given to a data variable or coordinate that has dims.
+By default, data whose number of dims is different from that of the specified ones (e.g., a scalar) cannot be given to a data variable or coordinate.
 Add `xs.broadcast(True)` to broadcast it to the specified dims.
-Their sizes are taken from the other data variables and coordinates with the same dims.
+Their sizes are those of the Xarray object created without such data.
 
 ```python
 @dataclass
@@ -306,6 +306,6 @@ Data variables:
     humid    (lon, lat) float64 48B 50.0 50.0 50.0 50.0 50.0 50.0
 ```
 
-The sizes of a DataArray given with `xs.asis(True)` are also used.
-If both `xs.asis(True)` and `xs.broadcast(True)` are specified, the former has priority, and a scalar is not broadcast.
-In a DataTree, scalars are broadcast within each node.
+As in NumPy, dims of the data correspond to the last ones of the specified dims (e.g., 1-d data is regarded as that along `lat` for `xs.dims("lon", "lat")`).
+Data with `xs.asis(True)` is not broadcast even if `xs.broadcast(True)` is also specified, and a DataArray cannot be broadcast.
+In a DataTree, data is broadcast within each node.
