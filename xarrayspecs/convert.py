@@ -89,8 +89,8 @@ def to_dataarray(specs: pd.DataFrame, /) -> xr.DataArray:
             or its dims are not specified, unless it is used as is.
     """
     DataArray = last(find(specs, Use.FACTORY).values(), xr.DataArray)
-    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var)
     name, data_var = last(data_vars.items(), (None, None))
 
     if isinstance(data_var, VarDef):
@@ -121,8 +121,8 @@ def to_dataset(specs: pd.DataFrame, /) -> xr.Dataset:
             or its dims are not specified, unless it is used as is.
     """
     Dataset = last(find(specs, Use.FACTORY).values(), xr.Dataset)
-    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var_like)
-    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var_like)
+    coords = find(specs, Use.COORD, Use.COORDS, converter=to_var)
+    data_vars = find(specs, Use.DATA, Use.DATA_VARS, converter=to_var)
     encoding = last(find(specs, Use.ENCODING).values(), None)
 
     ds = Dataset(data_vars or None, coords or None)
@@ -298,8 +298,8 @@ def last(obj: Reversible[T], default: T, /) -> T:
     return next(reversed(obj), default)
 
 
-def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
-    """Convert given data and specification row to an Xarray variable-like object.
+def to_var(data: Any, spec: Any, /) -> VarDef | Any:
+    """Convert given data and specification row to an Xarray variable.
 
     Args:
         data: Data of the variable.
@@ -308,12 +308,25 @@ def to_var_like(data: Any, spec: Any, /) -> VarDef | Any:
     Returns:
         Data of the variable as is if it is specified to be used as is.
         In this case, dims, dtype, attrs, and encoding are ignored.
-        Xarray variable definition with the data (converted to the specified dtype,
-        if any) otherwise.
+        Xarray variable definition created by ``to_var_def`` otherwise.
     """
     if spec.xarrayspecs_asis:
-        return data
+        return as_is(data, spec)
+    else:
+        return to_var_def(data, spec)
 
+
+def to_var_def(data: Any, spec: Any, /) -> VarDef:
+    """Convert given data and specification row to an Xarray variable definition.
+
+    Args:
+        data: Data of the variable.
+        spec: Row of the specification DataFrame for the variable.
+
+    Returns:
+        Xarray variable definition with the specified dims, attrs, and encoding,
+        and the data (converted to the specified dtype, if any).
+    """
     if (dims := spec.xarrayspecs_dims) is not None:
         if is_literal(dims) or is_scalar(dims):
             dims = (dims,)
